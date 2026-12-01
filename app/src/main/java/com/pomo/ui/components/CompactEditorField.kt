@@ -31,7 +31,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.pomo.ui.theme.JetBrainsMono
+import com.pomo.ui.theme.PomoNumeric
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
 
@@ -54,7 +54,7 @@ public fun CompactEditorField(
     val textStyle: TextStyle =
         if (mono) {
             MaterialTheme.typography.titleLarge.copy(
-                fontFamily = JetBrainsMono,
+                fontFamily = PomoNumeric,
                 color = tokens.onSurface,
             )
         } else {

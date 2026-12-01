@@ -60,7 +60,8 @@ import com.pomo.ui.components.HourBarChart24
 import com.pomo.ui.components.PomoSheet
 import com.pomo.ui.components.rhythmCaption
 import com.pomo.ui.theme.PomoTokens
-import com.pomo.ui.theme.TimerTextStyle
+import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.themed
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -102,7 +103,7 @@ public fun HistoryScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .pomoBackdrop()
                 .padding(horizontal = 20.dp),
     ) {
         Spacer(Modifier.height(20.dp))
@@ -214,7 +215,7 @@ private fun MonthSelector(
         Row(
             modifier =
                 Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp.themed))
                     .clickable { expanded = true }
                     .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -263,7 +264,7 @@ private fun MonthSummary(
     Row(
         modifier =
             modifier
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp.themed))
                 .background(PomoTokens.colors.surface)
                 .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -311,7 +312,7 @@ private fun SummaryMetric(
         Column {
             Text(
                 value,
-                style = TimerTextStyle.copy(fontSize = 14.sp),
+                style = PomoTokens.type.timer.copy(fontSize = 14.sp),
                 color = PomoTokens.colors.onSurface,
             )
             Text(
@@ -330,7 +331,7 @@ private fun MonthSectionHeader(label: String) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .pomoBackdrop()
                 .padding(top = 8.dp, bottom = 2.dp),
         style = MaterialTheme.typography.labelSmall,
         color = PomoTokens.colors.onSurfaceMuted,
@@ -352,7 +353,7 @@ private fun HistoryRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp.themed))
                 .background(PomoTokens.colors.surface)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -384,7 +385,7 @@ private fun HistoryRow(
         Spacer(Modifier.width(4.dp))
         Text(
             text = formatMinutes(item.entry.work_minutes),
-            style = TimerTextStyle.copy(fontSize = 14.sp),
+            style = PomoTokens.type.timer.copy(fontSize = 14.sp),
             color = PomoTokens.colors.onSurface,
         )
         Icon(
@@ -406,7 +407,7 @@ private fun DateChip(
         modifier =
             Modifier
                 .size(width = 42.dp, height = 48.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp.themed))
                 .background(if (isToday) PomoTokens.colors.accent else PomoTokens.colors.surfaceElevated)
                 .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -560,8 +561,8 @@ private fun DayDetailSheet(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(16.dp.themed))
+                        .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(16.dp.themed))
                         .padding(horizontal = 14.dp, vertical = 14.dp),
             ) {
                 HourBarChart24(rhythm, showScale = true)
@@ -608,8 +609,8 @@ private fun DayDetailSheet(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(14.dp)),
+                                .clip(RoundedCornerShape(14.dp.themed))
+                                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(14.dp.themed)),
                     ) {
                         workSessions.forEachIndexed { index, session ->
                             SessionRow(
@@ -665,13 +666,13 @@ private fun SessionRow(
     ) {
         Text(
             text = displayTime,
-            style = TimerTextStyle.copy(fontSize = 14.sp),
+            style = PomoTokens.type.timer.copy(fontSize = 14.sp),
             color = PomoTokens.colors.onSurface,
             modifier = Modifier.width(62.dp),
         )
         Text(
             text = formatMinutes(session.duration / 60),
-            style = TimerTextStyle.copy(fontSize = 14.sp),
+            style = PomoTokens.type.timer.copy(fontSize = 14.sp),
             color = PomoTokens.colors.onSurfaceMuted,
             modifier = Modifier.width(48.dp),
         )
@@ -724,8 +725,8 @@ private fun DetailMetricCard(
     Row(
         modifier =
             modifier
-                .clip(RoundedCornerShape(14.dp))
-                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp.themed))
+                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(14.dp.themed))
                 .padding(horizontal = 10.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -739,7 +740,7 @@ private fun DetailMetricCard(
         Column {
             Text(
                 value,
-                style = TimerTextStyle.copy(fontSize = 15.sp),
+                style = PomoTokens.type.timer.copy(fontSize = 15.sp),
                 color = PomoTokens.colors.onSurface,
             )
             Text(

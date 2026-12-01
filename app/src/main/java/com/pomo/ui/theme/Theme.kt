@@ -1,9 +1,11 @@
 package com.pomo.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
@@ -87,14 +89,34 @@ public val MidnightPomoColors: PomoColors =
         onAccent = MidnightOnGlow,
     )
 
-/** Resolves the palette for a theme preference; System follows the device's dark setting. */
-public fun ThemeMode.pomoColors(systemIsDark: Boolean): PomoColors =
+/**
+ * Everything a theme decides. Light and Dark share the slate look (Inter, JetBrains Mono, flat
+ * ground); Midnight swaps type, corners, ground and glow as well as color.
+ */
+@Immutable
+public data class PomoStyle(
+    val colors: PomoColors,
+    val type: PomoType,
+    val radii: PomoRadii,
+    val effects: PomoEffects,
+) {
+    val shapes: Shapes = radii.toShapes()
+}
+
+public val DarkPomoStyle: PomoStyle = PomoStyle(DarkPomoColors, SlateType, SlateRadii, DarkPomoColors.flatEffects())
+public val LightPomoStyle: PomoStyle = PomoStyle(LightPomoColors, SlateType, SlateRadii, LightPomoColors.flatEffects())
+public val MidnightPomoStyle: PomoStyle = PomoStyle(MidnightPomoColors, MidnightType, MidnightRadii, MidnightEffects)
+
+/** Resolves the full style for a theme preference; System follows the device's dark setting. */
+public fun ThemeMode.pomoStyle(systemIsDark: Boolean): PomoStyle =
     when (this) {
-        ThemeMode.Dark -> DarkPomoColors
-        ThemeMode.Light -> LightPomoColors
-        ThemeMode.Midnight -> MidnightPomoColors
-        ThemeMode.System -> if (systemIsDark) DarkPomoColors else LightPomoColors
+        ThemeMode.Dark -> DarkPomoStyle
+        ThemeMode.Light -> LightPomoStyle
+        ThemeMode.Midnight -> MidnightPomoStyle
+        ThemeMode.System -> if (systemIsDark) DarkPomoStyle else LightPomoStyle
     }
+
+public fun ThemeMode.pomoColors(systemIsDark: Boolean): PomoColors = pomoStyle(systemIsDark).colors
 
 public val LocalPomoColors: androidx.compose.runtime.ProvidableCompositionLocal<PomoColors> =
     staticCompositionLocalOf { DarkPomoColors }
@@ -164,12 +186,17 @@ public fun PomoTheme(
     systemIsDark: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val pomoColors = mode.pomoColors(systemIsDark)
-    androidx.compose.runtime.CompositionLocalProvider(LocalPomoColors provides pomoColors) {
+    val style = mode.pomoStyle(systemIsDark)
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalPomoColors provides style.colors,
+        LocalPomoType provides style.type,
+        LocalPomoRadii provides style.radii,
+        LocalPomoEffects provides style.effects,
+    ) {
         MaterialTheme(
-            colorScheme = pomoColors.toMaterialScheme(),
-            typography = PomoTypography,
-            shapes = PomoShapes,
+            colorScheme = style.colors.toMaterialScheme(),
+            typography = style.type.typography,
+            shapes = style.shapes,
             content = content,
         )
     }
@@ -178,4 +205,13 @@ public fun PomoTheme(
 public object PomoTokens {
     public val colors: PomoColors
         @Composable get() = LocalPomoColors.current
+
+    public val type: PomoType
+        @Composable get() = LocalPomoType.current
+
+    public val radii: PomoRadii
+        @Composable get() = LocalPomoRadii.current
+
+    public val effects: PomoEffects
+        @Composable get() = LocalPomoEffects.current
 }

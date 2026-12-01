@@ -86,6 +86,8 @@ import com.pomo.ui.components.StatTile
 import com.pomo.ui.theme.PomoMotion
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.isReducedMotion
+import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.themed
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -180,7 +182,7 @@ internal fun CrewBoardContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+                    .pomoBackdrop(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
         ) {
             item(key = "header") {
@@ -390,8 +392,8 @@ private fun CrewHeader(
             modifier =
                 Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(8.dp.themed))
+                    .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(8.dp.themed)),
         ) {
             Icon(
                 Icons.Outlined.CalendarMonth,
@@ -406,8 +408,8 @@ private fun CrewHeader(
             modifier =
                 Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(8.dp.themed))
+                    .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(8.dp.themed)),
         ) {
             Icon(
                 Icons.Outlined.Settings,
@@ -553,8 +555,8 @@ private fun CrewSummary(rows: List<CrewBoardRow>) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(10.dp.themed))
+                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(10.dp.themed))
                 .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -578,9 +580,9 @@ private fun YourStanding(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp.themed))
                 .background(PomoTokens.colors.surfaceElevated)
-                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(12.dp))
+                .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(12.dp.themed))
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
     ) {
         Text("YOUR STANDING", style = MaterialTheme.typography.labelSmall, color = PomoTokens.colors.onSurfaceMuted)

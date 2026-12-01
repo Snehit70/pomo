@@ -59,6 +59,8 @@ import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.PomoDialog
 import com.pomo.ui.theme.JetBrainsMono
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.themed
 
 @Composable
 public fun ProfileScreen(
@@ -87,7 +89,7 @@ public fun ProfileScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .pomoBackdrop()
                 .verticalScroll(scroll)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
@@ -325,7 +327,7 @@ private fun AvatarActionRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp.themed))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -434,7 +436,7 @@ private fun IconStatCard(
     Column(
         modifier =
             modifier
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp.themed))
                 .background(PomoTokens.colors.surface)
                 .padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -473,7 +475,7 @@ private fun MenuRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp.themed))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

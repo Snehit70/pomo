@@ -73,9 +73,10 @@ import com.pomo.ui.components.HourBarChart24
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.components.rhythmCaption
 import com.pomo.ui.theme.PomoTokens
-import com.pomo.ui.theme.TimerTextStyle
+import com.pomo.ui.theme.pomoBackdrop
 import com.pomo.ui.theme.tagPalette
 import com.pomo.ui.theme.tagPaletteLight
+import com.pomo.ui.theme.themed
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -154,7 +155,7 @@ internal fun StatsContent(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .pomoBackdrop()
                 .verticalScroll(scroll)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
@@ -239,7 +240,7 @@ private fun LifetimeHeroBlock(lifetime: Lifetime) {
     Column {
         Text(
             text = hero,
-            style = TimerTextStyle.copy(fontSize = 56.sp),
+            style = PomoTokens.type.timer.copy(fontSize = 56.sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(6.dp))
@@ -591,9 +592,9 @@ private fun TrendRangePills(
             Box(
                 modifier =
                     Modifier
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(4.dp.themed))
                         .background(if (active) PomoTokens.colors.accent else Color.Transparent)
-                        .border(1.dp, if (active) PomoTokens.colors.accent else PomoTokens.colors.outline, RoundedCornerShape(4.dp))
+                        .border(1.dp, if (active) PomoTokens.colors.accent else PomoTokens.colors.outline, RoundedCornerShape(4.dp.themed))
                         .clickable { onSelect(r) }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
@@ -952,9 +953,9 @@ private fun TagRangePills(
             Box(
                 modifier =
                     Modifier
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(4.dp.themed))
                         .background(if (active) PomoTokens.colors.accent else Color.Transparent)
-                        .border(1.dp, if (active) PomoTokens.colors.accent else PomoTokens.colors.outline, RoundedCornerShape(4.dp))
+                        .border(1.dp, if (active) PomoTokens.colors.accent else PomoTokens.colors.outline, RoundedCornerShape(4.dp.themed))
                         .clickable { onSelect(r) }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
@@ -1150,7 +1151,7 @@ private fun KpiCell(
         Spacer(Modifier.height(6.dp))
         Text(
             text = value,
-            style = TimerTextStyle.copy(fontSize = 28.sp),
+            style = PomoTokens.type.timer.copy(fontSize = 28.sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(2.dp))

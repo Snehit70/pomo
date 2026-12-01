@@ -35,6 +35,7 @@ import com.pomo.service.PomodoroService
 import com.pomo.service.PomodoroServiceStarter
 import com.pomo.ui.TimerFragment
 import com.pomo.ui.theme.THEME_MODE_PREF_KEY
+import com.pomo.ui.theme.ThemeMode
 import com.pomo.ui.theme.pomoColors
 import com.pomo.update.ForegroundUpdateCheck
 import com.pomo.util.UtilPreferenceManager
@@ -180,6 +181,15 @@ public class MainActivity : AppCompatActivity() {
                 intArrayOf(colors.focus.toArgb(), colors.onSurfaceMuted.toArgb()),
             )
         navView.setBackgroundColor(bg)
+        // Set the label face before the tint: a text appearance carries its own colour.
+        val labelStyle =
+            if (prefs.themeMode == ThemeMode.Midnight) {
+                R.style.TextAppearance_Pomo_NavLabel_Midnight
+            } else {
+                R.style.TextAppearance_Pomo_NavLabel
+            }
+        navView.setItemTextAppearanceActive(labelStyle)
+        navView.setItemTextAppearanceInactive(labelStyle)
         navView.itemIconTintList = itemTint
         navView.itemTextColor = itemTint
         navView.itemActiveIndicatorColor = ColorStateList.valueOf(colors.focus.copy(alpha = 0.18f).toArgb())

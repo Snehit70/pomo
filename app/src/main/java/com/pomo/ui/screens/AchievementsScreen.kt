@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -34,10 +35,11 @@ import com.pomo.achievements.Achievement
 import com.pomo.achievements.AchievementAxis
 import com.pomo.achievements.AchievementStatus
 import com.pomo.stats.StatsSnapshot
-import com.pomo.ui.theme.JetBrainsMono
+import com.pomo.ui.theme.PomoNumeric
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoSpacing
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoBackdrop
 import java.util.Locale
 
 /** The complete personal record ledger, grouped into comparable tracks rather than earned state. */
@@ -52,7 +54,7 @@ public fun AchievementsScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .pomoBackdrop()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = PomoSpacing.Lg, vertical = PomoSpacing.M),
     ) {
@@ -358,17 +360,25 @@ private fun AchievementAxis.trackLabel(): String =
         AchievementAxis.Milestone -> "Entry"
     }
 
-private val badgeTextStyle: TextStyle =
-    TextStyle(fontFamily = JetBrainsMono, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, fontFeatureSettings = "tnum")
+private val badgeTextStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = TextStyle(fontFamily = PomoNumeric, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, fontFeatureSettings = "tnum")
 
-private val rungBadgeTextStyle: TextStyle =
-    TextStyle(fontFamily = JetBrainsMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, fontFeatureSettings = "tnum")
+private val rungBadgeTextStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = TextStyle(fontFamily = PomoNumeric, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, fontFeatureSettings = "tnum")
 
-private val compactBadgeTextStyle: TextStyle =
-    TextStyle(fontFamily = JetBrainsMono, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, fontFeatureSettings = "tnum")
+private val compactBadgeTextStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = TextStyle(fontFamily = PomoNumeric, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, fontFeatureSettings = "tnum")
 
-private val readingTextStyle: TextStyle =
-    TextStyle(fontFamily = JetBrainsMono, fontWeight = FontWeight.Medium, fontSize = 14.sp, fontFeatureSettings = "tnum")
+private val readingTextStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = TextStyle(fontFamily = PomoNumeric, fontWeight = FontWeight.Medium, fontSize = 14.sp, fontFeatureSettings = "tnum")
 
 private const val DEFAULT_COLUMNS: Int = 2
 private const val LARGE_FONT_SCALE: Float = 1.5f

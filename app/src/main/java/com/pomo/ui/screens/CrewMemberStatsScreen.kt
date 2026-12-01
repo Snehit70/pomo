@@ -30,6 +30,7 @@ import com.pomo.crew.CrewValidation
 import com.pomo.crew.hasFullStats
 import com.pomo.crew.toStatsSnapshot
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.themed
 
 /**
  * A crew member's stats, drawn with the very same screen as your own — their snapshot rebuilds
@@ -106,7 +107,7 @@ private fun OwnerChip(row: CrewBoardRow) {
         text = label,
         modifier =
             Modifier
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(6.dp.themed))
                 .background(accent.copy(alpha = 0.14f))
                 .padding(horizontal = 8.dp, vertical = 4.dp),
         style = MaterialTheme.typography.labelSmall,

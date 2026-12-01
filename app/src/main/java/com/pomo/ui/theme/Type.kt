@@ -1,6 +1,12 @@
 package com.pomo.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -20,6 +26,16 @@ public val Inter: FontFamily =
 public val JetBrainsMono: FontFamily =
     FontFamily(
         Font(R.font.jetbrains_mono, FontWeight.SemiBold),
+    )
+
+/** Midnight's single voice: a wide geometric sans for display, digits, labels and body. */
+public val Sora: FontFamily =
+    FontFamily(
+        Font(R.font.sora_regular, FontWeight.Normal),
+        Font(R.font.sora_medium, FontWeight.Medium),
+        Font(R.font.sora_semibold, FontWeight.SemiBold),
+        Font(R.font.sora_bold, FontWeight.Bold),
+        Font(R.font.sora_extrabold, FontWeight.ExtraBold),
     )
 
 private const val FEATURE_TNUM: String = "tnum"
@@ -132,3 +148,94 @@ public val PomoTypography: Typography =
                 letterSpacing = 0.12f.em,
             ),
     )
+
+/**
+ * Per-theme type voice. [typography] feeds MaterialTheme; the rest covers what Material has no
+ * slot for: timer readouts and numeric figures. Code and identifiers (URLs, keys, commands)
+ * stay on [JetBrainsMono] in every theme; [numeric] is for numbers people read as values.
+ */
+@Immutable
+public data class PomoType(
+    val typography: Typography,
+    val numeric: FontFamily,
+    val timer: TextStyle,
+    val hero: TextStyle,
+    val ms: TextStyle,
+)
+
+public val SlateType: PomoType =
+    PomoType(
+        typography = PomoTypography,
+        numeric = JetBrainsMono,
+        timer = TimerTextStyle,
+        hero = TimerHeroStyle,
+        ms = TimerMsStyle,
+    )
+
+private val MidnightTimerStyle: TextStyle =
+    TextStyle(
+        fontFamily = Sora,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 72.sp,
+        letterSpacing = (-0.01f).em,
+        fontFeatureSettings = FEATURE_TNUM,
+    )
+
+private fun TextStyle.sora(
+    weight: FontWeight? = null,
+    tracking: Float? = null,
+): TextStyle =
+    copy(
+        fontFamily = Sora,
+        fontWeight = weight ?: fontWeight,
+        letterSpacing = tracking?.em ?: letterSpacing,
+    )
+
+/** Sora sets wider than Inter, so body and label sizes come down half a step. */
+private fun TextStyle.soraBody(): TextStyle = sora().copy(fontSize = (fontSize.value - 0.5f).sp)
+
+public val MidnightTypography: Typography =
+    Typography(
+        displayLarge = PomoTypography.displayLarge.sora(FontWeight.ExtraBold, -0.02f),
+        displayMedium = PomoTypography.displayMedium.sora(FontWeight.ExtraBold, -0.02f),
+        headlineLarge = PomoTypography.headlineLarge.sora(FontWeight.Bold, -0.01f),
+        headlineMedium = PomoTypography.headlineMedium.sora(FontWeight.Bold, -0.01f),
+        titleLarge = PomoTypography.titleLarge.sora(FontWeight.Bold, -0.005f),
+        titleMedium = PomoTypography.titleMedium.sora(FontWeight.SemiBold),
+        bodyLarge = PomoTypography.bodyLarge.soraBody(),
+        bodyMedium = PomoTypography.bodyMedium.soraBody(),
+        bodySmall = PomoTypography.bodySmall.soraBody(),
+        labelLarge = PomoTypography.labelLarge.soraBody().copy(fontWeight = FontWeight.SemiBold),
+        labelMedium = PomoTypography.labelMedium.soraBody().copy(fontWeight = FontWeight.SemiBold),
+        labelSmall = PomoTypography.labelSmall.soraBody().copy(letterSpacing = 0.16f.em),
+    )
+
+public val MidnightType: PomoType =
+    PomoType(
+        typography = MidnightTypography,
+        numeric = Sora,
+        timer = MidnightTimerStyle,
+        hero =
+            MidnightTimerStyle.copy(
+                fontSize = 92.sp,
+                letterSpacing = (-0.005f).em,
+                // The readout emits light: a cyan bloom around the digits.
+                shadow = Shadow(color = MidnightGlow.copy(alpha = 0.75f), offset = Offset.Zero, blurRadius = 36f),
+            ),
+        ms =
+            TextStyle(
+                fontFamily = Sora,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 28.sp,
+                fontFeatureSettings = FEATURE_TNUM,
+            ),
+    )
+
+public val LocalPomoType: androidx.compose.runtime.ProvidableCompositionLocal<PomoType> =
+    staticCompositionLocalOf { SlateType }
+
+/** Font for numbers read as values (durations, counts, versions) in the active theme. */
+public val PomoNumeric: FontFamily
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalPomoType.current.numeric

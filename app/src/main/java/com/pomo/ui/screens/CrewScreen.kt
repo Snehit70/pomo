@@ -1,6 +1,5 @@
 package com.pomo.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +36,7 @@ import com.pomo.ui.components.PomoButton
 import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoBackdrop
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -146,7 +146,7 @@ private fun CrewLoadingState() {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .pomoBackdrop()
                 .padding(20.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -171,7 +171,7 @@ private fun CrewEmptyState(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .pomoBackdrop(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
     ) {

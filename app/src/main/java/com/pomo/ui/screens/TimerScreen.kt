@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +44,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -58,9 +62,14 @@ import androidx.compose.ui.unit.sp
 import com.pomo.R
 import com.pomo.timer.TimerState
 import com.pomo.ui.components.StatTile
+import com.pomo.ui.theme.MidnightTeal
+import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
-import com.pomo.ui.theme.TimerHeroStyle
-import com.pomo.ui.theme.TimerMsStyle
+import com.pomo.ui.theme.glowRings
+import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoGlow
+import com.pomo.ui.theme.pomoPanel
+import com.pomo.ui.theme.themed
 import kotlinx.coroutines.android.awaitFrame
 import java.util.Locale
 
@@ -104,7 +113,7 @@ public fun TimerScreen(
             (state.status == TimerState.STATUS_RUNNING || state.status == TimerState.STATUS_PAUSED)
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(colors.bg),
+        modifier = Modifier.fillMaxSize().pomoBackdrop(),
     ) {
         val landscape = maxWidth > maxHeight
         if (landscape) {
@@ -190,7 +199,11 @@ private fun TimerPortraitLayout(
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(12.dp))
-        TimerReadout(state = state, fallbackWorkSeconds = fallbackWorkSeconds)
+        TimerReadout(
+            state = state,
+            fallbackWorkSeconds = fallbackWorkSeconds,
+            glowLevel = derivedProgress(state, fallbackWorkSeconds),
+        )
         Spacer(Modifier.height(10.dp))
         LiveStateIndicator(isRunning = isRunning, isPaused = isPaused)
         Spacer(Modifier.height(28.dp))
@@ -269,7 +282,12 @@ private fun TimerLandscapeLayout(
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(4.dp))
-            TimerReadout(state = state, fallbackWorkSeconds = fallbackWorkSeconds, compact = true)
+            TimerReadout(
+                state = state,
+                fallbackWorkSeconds = fallbackWorkSeconds,
+                compact = true,
+                glowLevel = derivedProgress(state, fallbackWorkSeconds),
+            )
             Spacer(Modifier.height(6.dp))
             LiveStateIndicator(isRunning = isRunning, isPaused = isPaused)
             Spacer(Modifier.height(12.dp))
@@ -367,7 +385,7 @@ private fun AddTimeButton(
                     contentDescription = description
                     role = Role.Button
                 }
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(10.dp.themed))
                 .background(colors.accent.copy(alpha = 0.14f))
                 .clickable {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -404,7 +422,11 @@ private fun TimerReadout(
     state: TimerState?,
     fallbackWorkSeconds: Int,
     compact: Boolean = false,
+    glowLevel: Float = 0f,
 ) {
+    val type = PomoTokens.type
+    val colors = PomoTokens.colors
+    val glows = PomoTokens.effects.glow
     // ~60 fps tick loop while running, so the ms field rolls smoothly.
     val now = remember { mutableStateOf(System.currentTimeMillis()) }
     val syncTime = remember(state) { System.currentTimeMillis() }
@@ -422,13 +444,25 @@ private fun TimerReadout(
             computeRemaining(state, syncTime, now.value)
         }
     Row(
+        modifier =
+            if (glows) {
+                // Rings and bloom brighten as the session burns down.
+                Modifier.glowRings(
+                    color = colors.accent,
+                    inner = MidnightTeal,
+                    intensity = glowLevel,
+                    radius = if (compact) 150.dp else 230.dp,
+                )
+            } else {
+                Modifier
+            },
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.Center,
     ) {
         Text(
             text = formatClock(seconds),
-            color = PomoTokens.colors.onSurface,
-            style = if (compact) TimerHeroStyle.copy(fontSize = 72.sp) else TimerHeroStyle,
+            color = colors.onSurface,
+            style = if (compact) type.hero.copy(fontSize = 72.sp) else type.hero,
         )
         // Ms digits as a vertical telemetry column beside the hero — the instrument-panel
         // detail the user asked for. Width-constrained so the hero stays optically centered.
@@ -444,8 +478,8 @@ private fun TimerReadout(
                 formatMs(seconds).forEach { ch ->
                     Text(
                         text = ch.toString(),
-                        color = PomoTokens.colors.onSurfaceFaint,
-                        style = if (compact) TimerMsStyle.copy(fontSize = 24.sp) else TimerMsStyle,
+                        color = colors.onSurfaceFaint,
+                        style = if (compact) type.ms.copy(fontSize = 24.sp) else type.ms,
                     )
                 }
             }
@@ -460,20 +494,25 @@ private fun LiveStateIndicator(
 ) {
     val signal = PomoTokens.colors.accent
     val muted = PomoTokens.colors.onSurfaceMuted
+    val glows = PomoTokens.effects.glow
     Row(verticalAlignment = Alignment.CenterVertically) {
         when {
             isRunning -> {
                 Box(
                     modifier =
                         Modifier
-                            .size(6.dp)
+                            .size(if (glows) 7.dp else 6.dp)
+                            .pomoGlow(cornerRadius = 4.dp, blur = 6.dp, alpha = 0.9f)
                             .clip(CircleShape)
                             .background(signal),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = "LIVE",
-                    style = MaterialTheme.typography.labelSmall,
+                    style =
+                        MaterialTheme.typography.labelSmall.copy(
+                            shadow = if (glows) Shadow(signal.copy(alpha = 0.8f), Offset.Zero, 14f) else null,
+                        ),
                     color = signal,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -503,8 +542,10 @@ private fun LinearProgress(
     progress: Float,
     modifier: Modifier = Modifier,
 ) {
-    val track = PomoTokens.colors.outline
-    val fill = PomoTokens.colors.accent
+    val effects = PomoTokens.effects
+    val track = if (effects.glow) PomoTokens.colors.outline.copy(alpha = 0.7f) else PomoTokens.colors.outline
+    val barHeight = if (effects.glow) 6.dp else 4.dp
+    val barShape = RoundedCornerShape(barHeight / 2)
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = tween(120),
@@ -513,17 +554,18 @@ private fun LinearProgress(
     Box(
         modifier =
             modifier
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .height(barHeight)
+                .clip(barShape)
                 .background(track),
     ) {
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth(animated)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(fill),
+                    .height(barHeight)
+                    .pomoGlow(cornerRadius = barHeight / 2, blur = 10.dp, alpha = 0.7f)
+                    .clip(barShape)
+                    .background(effects.accentBrush),
         )
     }
 }
@@ -535,11 +577,15 @@ private fun LaunchPips(
     isRunning: Boolean,
 ) {
     val signal = PomoTokens.colors.accent
-    val done = PomoTokens.colors.onSurfaceMuted
+    val glows = PomoTokens.effects.glow
+    // Midnight: completed pips settle to teal, the live one glows cyan.
+    val done = if (glows) MidnightTeal else PomoTokens.colors.onSurfaceMuted
     val empty = PomoTokens.colors.outline
     val total = goal.coerceIn(1, 12)
+    val pipSize = if (glows) 11.dp else 6.dp
+    val pipCorner = if (glows) 4.dp else 1.dp
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (glows) 7.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (i in 0 until total) {
@@ -552,8 +598,11 @@ private fun LaunchPips(
             Box(
                 modifier =
                     Modifier
-                        .size(6.dp)
-                        .clip(RoundedCornerShape(1.dp))
+                        .size(pipSize)
+                        .then(
+                            if (color == signal) Modifier.pomoGlow(cornerRadius = pipCorner, blur = 8.dp) else Modifier,
+                        )
+                        .clip(RoundedCornerShape(pipCorner))
                         .background(color),
             )
         }
@@ -576,8 +625,9 @@ private fun StatsStrip(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .pomoPanel()
                 .clickable(onClick = onClick)
-                .padding(vertical = 10.dp),
+                .padding(vertical = if (PomoTokens.effects.panels) 12.dp else 10.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -597,6 +647,7 @@ private fun StatsStrip(
 
 @Composable
 private fun StatDivider() {
+    if (PomoTokens.effects.panels) return
     Box(
         modifier =
             Modifier
@@ -618,8 +669,15 @@ private fun TagChip(
     Row(
         modifier =
             Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(if (PomoTokens.effects.panels) PomoRadius.Pill else 8.dp))
                 .background(if (enabled) colors.surfaceElevated else colors.surfaceElevated.copy(alpha = 0.4f))
+                .then(
+                    if (PomoTokens.effects.panels) {
+                        Modifier.border(1.dp, colors.outline, RoundedCornerShape(PomoRadius.Pill))
+                    } else {
+                        Modifier
+                    },
+                )
                 .then(
                     if (enabled) {
                         Modifier.clickable(onClick = onClick)
@@ -661,6 +719,10 @@ private fun ControlsRow(
 ) {
     val haptics = LocalHapticFeedback.current
     val colors = PomoTokens.colors
+    val effects = PomoTokens.effects
+    val controlShape = PomoTokens.radii.control
+    // Midnight outlines the side controls so they read as buttons on the gradient ground.
+    val sideControlRing = if (effects.panels) Modifier.border(1.dp, colors.outline, CircleShape) else Modifier
     val resetInteractionSource = remember { MutableInteractionSource() }
     val isResetPressed by resetInteractionSource.collectIsPressedAsState()
     val resetFill by animateFloatAsState(
@@ -690,6 +752,7 @@ private fun ControlsRow(
                                 )
                         }
                         .clip(CircleShape)
+                        .then(sideControlRing)
                         .combinedClickable(
                             interactionSource = resetInteractionSource,
                             indication = null,
@@ -734,10 +797,22 @@ private fun ControlsRow(
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onToggle()
             },
-            containerColor = colors.accent,
+            containerColor = if (effects.glow) Color.Transparent else colors.accent,
             contentColor = colors.onAccent,
-            shape = CircleShape,
-            modifier = Modifier.size(72.dp),
+            shape = controlShape,
+            elevation =
+                if (effects.glow) {
+                    FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
+                } else {
+                    FloatingActionButtonDefaults.elevation()
+                },
+            modifier =
+                Modifier
+                    .size(72.dp)
+                    .pomoGlow(cornerRadius = 24.dp, blur = 22.dp, alpha = 0.6f)
+                    .then(
+                        if (effects.glow) Modifier.clip(controlShape).background(effects.accentBrush) else Modifier,
+                    ),
         ) {
             Icon(
                 imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -759,7 +834,7 @@ private fun ControlsRow(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onSkip()
                 },
-                modifier = Modifier.size(56.dp),
+                modifier = Modifier.size(56.dp).then(sideControlRing),
             ) {
                 Icon(Icons.Default.SkipNext, contentDescription = "Skip", tint = colors.onSurfaceMuted)
             }

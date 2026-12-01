@@ -62,10 +62,12 @@ import com.pomo.ui.components.PomoButton
 import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.theme.JetBrainsMono
+import com.pomo.ui.theme.PomoNumeric
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.SuccessGreenDark
 import com.pomo.ui.theme.SuccessGreenLight
+import com.pomo.ui.theme.pomoBackdrop
 import com.pomo.update.GithubUpdateChecker
 import com.pomo.update.ReleaseEntry
 import com.pomo.update.ReleaseNotesCache
@@ -127,7 +129,7 @@ public fun ReleaseNotesScreen(onBack: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .pomoBackdrop(),
     ) {
         Row(
             modifier = Modifier.padding(start = 8.dp, top = 12.dp, end = 20.dp, bottom = 8.dp),
@@ -277,7 +279,7 @@ private fun LoadedNotes(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         installed.versionName,
-                        fontFamily = JetBrainsMono,
+                        fontFamily = PomoNumeric,
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -410,7 +412,7 @@ private fun EarlierReleaseRow(entry: ReleaseEntry) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 entry.versionName,
-                style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMono),
+                style = MaterialTheme.typography.titleSmall.copy(fontFamily = PomoNumeric),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.width(10.dp))

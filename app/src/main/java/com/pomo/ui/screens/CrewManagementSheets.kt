@@ -4,7 +4,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,6 +61,7 @@ import com.pomo.ui.components.PomoDialog
 import com.pomo.ui.components.PomoSheet
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoBackdrop
 import java.util.Locale
 
 private val ManageCrewButtonShape = RoundedCornerShape(12.dp)
@@ -91,7 +91,7 @@ internal fun ManageCrewScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .pomoBackdrop(),
     ) {
         Row(
             modifier =

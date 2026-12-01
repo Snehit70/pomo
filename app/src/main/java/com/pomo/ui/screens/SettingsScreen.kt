@@ -75,9 +75,10 @@ import com.pomo.ui.components.PomoSwitch
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.components.SegmentedToggle
 import com.pomo.ui.components.SegmentedToggleOption
-import com.pomo.ui.theme.JetBrainsMono
+import com.pomo.ui.theme.PomoNumeric
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoBackdrop
 import kotlin.random.Random
 
 public sealed interface SettingsItem {
@@ -213,7 +214,7 @@ public fun SettingsScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .pomoBackdrop(),
     ) {
         Row(
             modifier = Modifier.padding(start = 8.dp, top = 12.dp, end = 20.dp, bottom = 8.dp),
@@ -1147,7 +1148,7 @@ private fun PrefRow(
                     valueText,
                     style =
                         if (valueMono) {
-                            MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMono)
+                            MaterialTheme.typography.titleMedium.copy(fontFamily = PomoNumeric)
                         } else {
                             MaterialTheme.typography.titleMedium
                         },

@@ -21,4 +21,12 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
+
+    <!-- Bottom navigation labels; Midnight swaps in its Sora face. -->
+    <style name="TextAppearance.Pomo.NavLabel" parent="TextAppearance.Material3.LabelMedium" />
+
+    <style name="TextAppearance.Pomo.NavLabel.Midnight">
+        <item name="android:fontFamily">@font/sora_semibold</item>
+        <item name="fontFamily">@font/sora_semibold</item>
+    </style>
 </resources>

@@ -8,7 +8,6 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pomo.BuildConfig
 import com.pomo.R
+import com.pomo.ui.theme.pomoBackdrop
 
 private const val REPO_URL: String = "https://github.com/Snehit70/pomo"
 private const val REPO_ISSUES_URL: String = "https://github.com/Snehit70/pomo/issues"
@@ -66,7 +66,7 @@ public fun AboutScreen(onBack: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .pomoBackdrop(),
     ) {
         IconButton(
             onClick = onBack,
