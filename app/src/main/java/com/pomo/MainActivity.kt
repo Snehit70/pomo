@@ -34,6 +34,8 @@ import com.pomo.notifications.AlertsNotifier
 import com.pomo.service.PomodoroService
 import com.pomo.service.PomodoroServiceStarter
 import com.pomo.ui.TimerFragment
+import com.pomo.ui.theme.MidnightBackdropBottom
+import com.pomo.ui.theme.MidnightBackdropTop
 import com.pomo.ui.theme.THEME_MODE_PREF_KEY
 import com.pomo.ui.theme.ThemeMode
 import com.pomo.ui.theme.pomoColors
@@ -175,15 +177,19 @@ public class MainActivity : AppCompatActivity() {
                 Configuration.UI_MODE_NIGHT_YES
         val colors = prefs.themeMode.pomoColors(systemIsDark)
         val bg = colors.bg.toArgb()
+        val midnight = prefs.themeMode == ThemeMode.Midnight
+        // Midnight screens sit on a vertical gradient; match each bar to the end it touches.
+        val topBar = if (midnight) MidnightBackdropTop.toArgb() else bg
+        val bottomBar = if (midnight) MidnightBackdropBottom.toArgb() else bg
         val itemTint =
             ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                 intArrayOf(colors.focus.toArgb(), colors.onSurfaceMuted.toArgb()),
             )
-        navView.setBackgroundColor(bg)
+        navView.setBackgroundColor(bottomBar)
         // Set the label face before the tint: a text appearance carries its own colour.
         val labelStyle =
-            if (prefs.themeMode == ThemeMode.Midnight) {
+            if (midnight) {
                 R.style.TextAppearance_Pomo_NavLabel_Midnight
             } else {
                 R.style.TextAppearance_Pomo_NavLabel
@@ -195,9 +201,9 @@ public class MainActivity : AppCompatActivity() {
         navView.itemActiveIndicatorColor = ColorStateList.valueOf(colors.focus.copy(alpha = 0.18f).toArgb())
         window.setBackgroundDrawable(ColorDrawable(bg))
         @Suppress("DEPRECATION")
-        window.statusBarColor = bg
+        window.statusBarColor = topBar
         @Suppress("DEPRECATION")
-        window.navigationBarColor = bg
+        window.navigationBarColor = bottomBar
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !colors.isDark
             isAppearanceLightNavigationBars = !colors.isDark

@@ -52,7 +52,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pomo.BuildConfig
 import com.pomo.R
+import com.pomo.ui.theme.MidnightGlow
+import com.pomo.ui.theme.MidnightTeal
+import com.pomo.ui.theme.PomoCardFill
+import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoGlow
 
 private const val REPO_URL: String = "https://github.com/Snehit70/pomo"
 private const val REPO_ISSUES_URL: String = "https://github.com/Snehit70/pomo/issues"
@@ -203,13 +208,20 @@ public fun AboutScreen(onBack: () -> Unit) {
 
 @Composable
 private fun AboutMark() {
-    Canvas(modifier = Modifier.size(120.dp)) {
+    // The mark is brand red; Midnight relights it in its own teal-to-cyan.
+    val glows = PomoTokens.effects.glow
+    val halo = if (glows) MidnightGlow.copy(alpha = 0.18f) else Color(0x24E84A36)
+    val core = if (glows) PomoTokens.colors.onSurface else Color.White
+    val arc = if (glows) listOf(MidnightTeal, MidnightGlow) else listOf(Color(0xFFB73826), Color(0xFFF26957))
+    Canvas(
+        modifier = Modifier.size(120.dp).pomoGlow(cornerRadius = 60.dp, blur = 28.dp, alpha = 0.35f),
+    ) {
         val stroke = 17.dp.toPx()
         val ringRadius = 44.dp.toPx()
-        drawCircle(color = Color(0x24E84A36), radius = 27.dp.toPx())
-        drawCircle(color = Color.White, radius = 13.dp.toPx())
+        drawCircle(color = halo, radius = 27.dp.toPx())
+        drawCircle(color = core, radius = 13.dp.toPx())
         drawArc(
-            brush = Brush.linearGradient(listOf(Color(0xFFB73826), Color(0xFFF26957))),
+            brush = Brush.linearGradient(arc),
             startAngle = -85f,
             sweepAngle = 303f,
             useCenter = false,
@@ -224,7 +236,7 @@ private fun AboutMark() {
 private fun AboutCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = PomoCardFill),
         border =
             androidx.compose.foundation.BorderStroke(
                 1.dp,

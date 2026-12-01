@@ -49,7 +49,12 @@ import com.pomo.ui.theme.tagPalette
 import com.pomo.ui.theme.tagPaletteLight
 
 @Composable
-private fun successGreen(): Color = if (PomoTokens.colors.isDark) SuccessGreenDark else SuccessGreenLight
+private fun successGreen(): Color =
+    when {
+        PomoTokens.effects.glow -> PomoTokens.colors.success
+        PomoTokens.colors.isDark -> SuccessGreenDark
+        else -> SuccessGreenLight
+    }
 
 @Composable
 internal fun TagManagerDialog(onDismiss: () -> Unit) {

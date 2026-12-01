@@ -161,6 +161,8 @@ public data class PomoType(
     val timer: TextStyle,
     val hero: TextStyle,
     val ms: TextStyle,
+    /** Face for compact figures in tables and stat tiles (ranks, minutes, counts). */
+    val figures: FontFamily = FontFamily.Monospace,
 )
 
 public val SlateType: PomoType =
@@ -199,9 +201,12 @@ public val MidnightTypography: Typography =
         displayLarge = PomoTypography.displayLarge.sora(FontWeight.ExtraBold, -0.02f),
         displayMedium = PomoTypography.displayMedium.sora(FontWeight.ExtraBold, -0.02f),
         headlineLarge = PomoTypography.headlineLarge.sora(FontWeight.Bold, -0.01f),
+        displaySmall = PomoTypography.displaySmall.sora(FontWeight.ExtraBold, -0.02f),
         headlineMedium = PomoTypography.headlineMedium.sora(FontWeight.Bold, -0.01f),
+        headlineSmall = PomoTypography.headlineSmall.sora(FontWeight.Bold, -0.01f),
         titleLarge = PomoTypography.titleLarge.sora(FontWeight.Bold, -0.005f),
         titleMedium = PomoTypography.titleMedium.sora(FontWeight.SemiBold),
+        titleSmall = PomoTypography.titleSmall.sora(FontWeight.SemiBold),
         bodyLarge = PomoTypography.bodyLarge.soraBody(),
         bodyMedium = PomoTypography.bodyMedium.soraBody(),
         bodySmall = PomoTypography.bodySmall.soraBody(),
@@ -214,6 +219,7 @@ public val MidnightType: PomoType =
     PomoType(
         typography = MidnightTypography,
         numeric = Sora,
+        figures = Sora,
         timer = MidnightTimerStyle,
         hero =
             MidnightTimerStyle.copy(
@@ -239,3 +245,9 @@ public val PomoNumeric: FontFamily
     @Composable
     @ReadOnlyComposable
     get() = LocalPomoType.current.numeric
+
+/** Face for compact figures in tables and stat tiles; system monospace outside Midnight. */
+public val PomoFigures: FontFamily
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalPomoType.current.figures

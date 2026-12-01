@@ -23,7 +23,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomo.stats.HourRhythm
+import com.pomo.ui.theme.PomoPeakBrush
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoChartBar
 
 /**
  * 24-bar hour-of-day chart. Bars rise from a baseline; peak hour painted in signal red,
@@ -39,6 +41,9 @@ public fun HourBarChart24(
     val muted = PomoTokens.colors.onSurfaceMuted
     val faint = PomoTokens.colors.onSurfaceFaint
     val outline = PomoTokens.colors.outline
+    val glows = PomoTokens.effects.glow
+    val peakBrush = PomoPeakBrush
+    val rest = pomoChartBar(muted)
     val max = (rhythm.buckets.maxOrNull() ?: 0).coerceAtLeast(1)
     val peak = rhythm.peakHour
     val description = rhythmCaption(rhythm)
@@ -108,14 +113,30 @@ public fun HourBarChart24(
                             when {
                                 rhythm.buckets[hr] == 0 -> outline
                                 peak == hr -> signal
-                                else -> muted
+                                else -> rest
                             }
-                        drawRoundRect(
-                            color = color,
-                            topLeft = Offset(left, top),
-                            size = Size(barW, barH),
-                            cornerRadius = CornerRadius(2f, 2f),
-                        )
+                        if (glows && peak == hr) {
+                            // A soft halo, then the gradient bar on top.
+                            drawRoundRect(
+                                color = signal.copy(alpha = 0.25f),
+                                topLeft = Offset(left - 3f, top - 3f),
+                                size = Size(barW + 6f, barH + 6f),
+                                cornerRadius = CornerRadius(5f, 5f),
+                            )
+                            drawRoundRect(
+                                brush = peakBrush,
+                                topLeft = Offset(left, top),
+                                size = Size(barW, barH),
+                                cornerRadius = CornerRadius(2f, 2f),
+                            )
+                        } else {
+                            drawRoundRect(
+                                color = color,
+                                topLeft = Offset(left, top),
+                                size = Size(barW, barH),
+                                cornerRadius = CornerRadius(2f, 2f),
+                            )
+                        }
                     }
                 }
             }

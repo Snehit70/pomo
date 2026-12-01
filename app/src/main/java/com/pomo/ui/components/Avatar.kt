@@ -60,7 +60,7 @@ public fun Avatar(
                 text = displayName.trim().firstOrNull()?.uppercase() ?: "?",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = androidx.compose.ui.graphics.Color.White,
+                color = PomoTokens.colors.onAccent,
             )
         }
     }

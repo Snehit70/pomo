@@ -1,6 +1,7 @@
 package com.pomo.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -15,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -22,6 +24,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pomo.ui.theme.PomoTheme
+import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoGlow
 
 public enum class PomoButtonVariant { Filled, Tonal, Ghost }
 
@@ -47,18 +51,30 @@ public fun PomoButton(
     val minSize = modifier.defaultMinSize(minWidth = 48.dp, minHeight = minHeight)
     val interactionSource = remember { MutableInteractionSource() }
 
+    val effects = PomoTokens.effects
+    // Midnight paints the primary button with its teal-to-cyan gradient and a halo.
+    val lit = effects.glow && enabled && !loading
+
     when (variant) {
         PomoButtonVariant.Filled ->
             Button(
                 onClick = clickWithHaptic,
-                modifier = minSize,
+                modifier =
+                    if (lit) {
+                        minSize
+                            .pomoGlow(cornerRadius = minHeight / 2, blur = 14.dp, alpha = 0.45f)
+                            .clip(shape)
+                            .background(effects.accentBrush)
+                    } else {
+                        minSize
+                    },
                 shape = shape,
                 enabled = enabled && !loading,
                 interactionSource = interactionSource,
                 contentPadding = contentPadding,
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = phaseColor,
+                        containerColor = if (lit) Color.Transparent else phaseColor,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

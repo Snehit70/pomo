@@ -58,8 +58,12 @@ import com.pomo.ui.components.PomoButton
 import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.PomoDialog
 import com.pomo.ui.theme.JetBrainsMono
+import com.pomo.ui.theme.PomoCardFill
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoEdge
+import com.pomo.ui.theme.pomoGlow
+import com.pomo.ui.theme.pomoPanelFill
 import com.pomo.ui.theme.themed
 
 @Composable
@@ -226,8 +230,13 @@ private fun IdentityHeader(
                 modifier =
                     Modifier
                         .size(88.dp)
+                        .pomoGlow(cornerRadius = 44.dp, blur = 18.dp, alpha = 0.4f)
                         .clip(CircleShape)
-                        .border(2.dp, PomoTokens.colors.outline, CircleShape),
+                        .border(
+                            2.dp,
+                            if (PomoTokens.effects.glow) PomoTokens.colors.accent else PomoTokens.colors.outline,
+                            CircleShape,
+                        ),
             ) {
                 Avatar(
                     avatarBase64 = avatarBase64,
@@ -294,7 +303,7 @@ private fun AvatarActionSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = if (PomoTokens.effects.panels) PomoTokens.colors.surfaceElevated else MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
     ) {
         Column(
@@ -356,7 +365,7 @@ internal fun AvatarPreviewSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = if (PomoTokens.effects.panels) PomoTokens.colors.surfaceElevated else MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
@@ -437,7 +446,8 @@ private fun IconStatCard(
         modifier =
             modifier
                 .clip(RoundedCornerShape(14.dp.themed))
-                .background(PomoTokens.colors.surface)
+                .background(PomoCardFill)
+                .pomoEdge(RoundedCornerShape(14.dp.themed))
                 .padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -476,6 +486,8 @@ private fun MenuRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp.themed))
+                .pomoPanelFill()
+                .pomoEdge(RoundedCornerShape(14.dp.themed))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -14,6 +15,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -43,7 +45,7 @@ public fun PomoColors.flatEffects(): PomoEffects =
 public val MidnightEffects: PomoEffects =
     PomoEffects(
         glow = true,
-        backdrop = Brush.verticalGradient(listOf(Color(0xFF000C1C), MidnightBg, Color(0xFF001A36))),
+        backdrop = Brush.verticalGradient(listOf(MidnightBackdropTop, MidnightBg, MidnightBackdropBottom)),
         accentBrush = Brush.horizontalGradient(listOf(MidnightTeal, MidnightGlow)),
         panels = true,
     )
@@ -63,9 +65,46 @@ public fun Modifier.pomoPanel(): Modifier {
     val shape = RoundedCornerShape(PomoRadius.Lg)
     return this
         .clip(shape)
-        .background(colors.surface.copy(alpha = 0.62f))
+        .background(colors.surface.copy(alpha = PANEL_ALPHA))
         .border(1.dp, colors.outline, shape)
 }
+
+private const val PANEL_ALPHA = 0.62f
+
+/** Card fill: a translucent panel over the Midnight gradient, the plain surface elsewhere. */
+public val PomoCardFill: Color
+    @Composable
+    @ReadOnlyComposable
+    get() {
+        val surface = LocalPomoColors.current.surface
+        return if (LocalPomoEffects.current.panels) surface.copy(alpha = PANEL_ALPHA) else surface
+    }
+
+/** Fill for a chart's peak bar: Midnight's teal-to-cyan gradient, the flat accent elsewhere. */
+public val PomoPeakBrush: Brush
+    @Composable
+    @ReadOnlyComposable
+    get() =
+        if (LocalPomoEffects.current.glow) {
+            Brush.verticalGradient(listOf(MidnightGlow, MidnightTeal))
+        } else {
+            SolidColor(LocalPomoColors.current.accent)
+        }
+
+/** Colour for ordinary chart bars: Midnight tints them teal, other themes keep [flat]. */
+@Composable
+@ReadOnlyComposable
+public fun pomoChartBar(flat: Color): Color = if (LocalPomoEffects.current.glow) MidnightTeal.copy(alpha = 0.7f) else flat
+
+/** Gives an outline-only group the translucent panel fill in Midnight; no-op elsewhere. */
+@Composable
+public fun Modifier.pomoPanelFill(): Modifier =
+    if (LocalPomoEffects.current.panels) background(LocalPomoColors.current.surface.copy(alpha = PANEL_ALPHA)) else this
+
+/** Adds the 1dp panel edge in Midnight; no-op elsewhere. */
+@Composable
+public fun Modifier.pomoEdge(shape: Shape): Modifier =
+    if (LocalPomoEffects.current.panels) border(1.dp, LocalPomoColors.current.outline, shape) else this
 
 /** A soft halo of [color] behind the element, when the active theme glows. */
 @Composable

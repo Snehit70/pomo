@@ -29,4 +29,20 @@
         <item name="android:fontFamily">@font/sora_semibold</item>
         <item name="fontFamily">@font/sora_semibold</item>
     </style>
+
+    <style name="ThemeOverlay.Pomo.MidnightDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="colorPrimary">@color/midnight_glow</item>
+        <item name="colorOnPrimary">@color/midnight_on_glow</item>
+        <item name="colorAccent">@color/midnight_glow</item>
+        <item name="colorSurface">@color/midnight_surface_elevated</item>
+        <item name="colorOnSurface">@color/midnight_on_surface</item>
+        <item name="android:colorBackground">@color/midnight_surface_elevated</item>
+        <item name="android:textColorPrimary">@color/midnight_on_surface</item>
+        <item name="android:textColorSecondary">@color/midnight_muted</item>
+        <item name="android:textColorHint">@color/midnight_faint</item>
+        <item name="colorControlNormal">@color/midnight_outline_strong</item>
+        <item name="colorControlActivated">@color/midnight_glow</item>
+        <item name="android:fontFamily">@font/sora_regular</item>
+        <item name="fontFamily">@font/sora_regular</item>
+    </style>
 </resources>

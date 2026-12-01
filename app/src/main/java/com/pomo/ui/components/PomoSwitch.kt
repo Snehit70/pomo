@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
+import com.pomo.ui.theme.pomoGlow
 
 /**
  * Mock switch: 52×32 outlined track, 16dp thumb off, 24dp white thumb on a filled
@@ -40,12 +41,15 @@ public fun PomoSwitch(
     val trackColor = if (checked) tokens.focus else Color.Transparent
     val borderColor = if (checked) tokens.focus else tokens.outline
     val thumbColor = if (checked) tokens.onAccent else tokens.outlineStrong
+    val effects = PomoTokens.effects
+    val lit = checked && effects.glow
     Box(
         modifier =
             modifier
                 .size(width = 52.dp, height = 32.dp)
+                .then(if (lit) Modifier.pomoGlow(cornerRadius = 16.dp, blur = 10.dp, alpha = 0.45f) else Modifier)
                 .clip(RoundedCornerShape(PomoRadius.Pill))
-                .background(trackColor)
+                .then(if (lit) Modifier.background(effects.accentBrush) else Modifier.background(trackColor))
                 .border(2.dp, borderColor, RoundedCornerShape(PomoRadius.Pill))
                 .toggleable(
                     value = checked,

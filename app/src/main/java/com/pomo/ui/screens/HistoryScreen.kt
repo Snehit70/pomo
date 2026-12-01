@@ -59,8 +59,12 @@ import com.pomo.ui.components.EmptyState
 import com.pomo.ui.components.HourBarChart24
 import com.pomo.ui.components.PomoSheet
 import com.pomo.ui.components.rhythmCaption
+import com.pomo.ui.theme.PomoCardFill
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoChartBar
+import com.pomo.ui.theme.pomoEdge
+import com.pomo.ui.theme.pomoPanelFill
 import com.pomo.ui.theme.themed
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -265,7 +269,8 @@ private fun MonthSummary(
         modifier =
             modifier
                 .clip(RoundedCornerShape(18.dp.themed))
-                .background(PomoTokens.colors.surface)
+                .background(PomoCardFill)
+                .pomoEdge(RoundedCornerShape(18.dp.themed))
                 .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -331,7 +336,7 @@ private fun MonthSectionHeader(label: String) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .pomoBackdrop()
+                .background(PomoTokens.colors.bg)
                 .padding(top = 8.dp, bottom = 2.dp),
         style = MaterialTheme.typography.labelSmall,
         color = PomoTokens.colors.onSurfaceMuted,
@@ -354,7 +359,8 @@ private fun HistoryRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp.themed))
-                .background(PomoTokens.colors.surface)
+                .background(PomoCardFill)
+                .pomoEdge(RoundedCornerShape(14.dp.themed))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -408,20 +414,28 @@ private fun DateChip(
             Modifier
                 .size(width = 42.dp, height = 48.dp)
                 .clip(RoundedCornerShape(12.dp.themed))
-                .background(if (isToday) PomoTokens.colors.accent else PomoTokens.colors.surfaceElevated)
+                .then(
+                    if (isToday) {
+                        Modifier.background(PomoTokens.effects.accentBrush)
+                    } else {
+                        Modifier.background(PomoTokens.colors.surfaceElevated)
+                    },
+                )
                 .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // On Midnight's bright cyan chip, light text washes out; use the dark on-accent ink.
+        val todayInk = if (PomoTokens.effects.glow) PomoTokens.colors.onAccent else PomoTokens.colors.onSurface
         Text(
             dayNumber,
             style = MaterialTheme.typography.headlineMedium.copy(fontSize = 18.sp),
-            color = PomoTokens.colors.onSurface,
+            color = if (isToday) todayInk else PomoTokens.colors.onSurface,
         )
         Text(
             weekday,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.04.sp),
-            color = if (isToday) PomoTokens.colors.onSurface else PomoTokens.colors.onSurfaceMuted,
+            color = if (isToday) todayInk else PomoTokens.colors.onSurfaceMuted,
         )
     }
 }
@@ -435,7 +449,7 @@ private fun DailyRhythmPreview(
         value = runCatching { loadRhythm(date) }.getOrElse { emptyRhythm() }
     }
     val signal = PomoTokens.colors.accent
-    val muted = PomoTokens.colors.onSurfaceMuted
+    val muted = pomoChartBar(PomoTokens.colors.onSurfaceMuted)
     val outline = PomoTokens.colors.outline
     Canvas(
         modifier =
@@ -562,6 +576,7 @@ private fun DayDetailSheet(
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp.themed))
+                        .pomoPanelFill()
                         .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(16.dp.themed))
                         .padding(horizontal = 14.dp, vertical = 14.dp),
             ) {
@@ -610,6 +625,7 @@ private fun DayDetailSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp.themed))
+                                .pomoPanelFill()
                                 .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(14.dp.themed)),
                     ) {
                         workSessions.forEachIndexed { index, session ->
@@ -726,6 +742,7 @@ private fun DetailMetricCard(
         modifier =
             modifier
                 .clip(RoundedCornerShape(14.dp.themed))
+                .pomoPanelFill()
                 .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(14.dp.themed))
                 .padding(horizontal = 10.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

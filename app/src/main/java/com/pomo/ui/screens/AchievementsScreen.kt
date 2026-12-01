@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +41,7 @@ import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoSpacing
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoPanelFill
 import java.util.Locale
 
 /** The complete personal record ledger, grouped into comparable tracks rather than earned state. */
@@ -139,6 +141,8 @@ private fun TrackPanel(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(PomoRadius.Md))
+                .pomoPanelFill()
                 .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(PomoRadius.Md))
                 .padding(PomoSpacing.M),
     ) {
@@ -184,6 +188,8 @@ private fun EntryRecord(status: AchievementStatus) {
         modifier =
             Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(PomoRadius.Md))
+                .pomoPanelFill()
                 .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(PomoRadius.Md))
                 .padding(PomoSpacing.M),
         verticalAlignment = Alignment.CenterVertically,

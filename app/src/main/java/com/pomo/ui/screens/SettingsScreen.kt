@@ -75,6 +75,7 @@ import com.pomo.ui.components.PomoSwitch
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.components.SegmentedToggle
 import com.pomo.ui.components.SegmentedToggleOption
+import com.pomo.ui.theme.PomoCardFill
 import com.pomo.ui.theme.PomoNumeric
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
@@ -434,7 +435,7 @@ private fun SettingsGroupCard(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(PomoRadius.Lg),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = PomoCardFill),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             Column {

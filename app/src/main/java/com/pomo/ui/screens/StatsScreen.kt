@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,11 +41,14 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.core.content.res.ResourcesCompat
+import com.patrykandpatrick.vico.compose.axis.axisLabelComponent
 import com.patrykandpatrick.vico.compose.axis.horizontal.rememberBottomAxis
 import com.patrykandpatrick.vico.compose.axis.vertical.rememberStartAxis
 import com.patrykandpatrick.vico.compose.chart.Chart
@@ -58,6 +62,7 @@ import com.patrykandpatrick.vico.core.chart.values.AxisValuesOverrider
 import com.patrykandpatrick.vico.core.chart.values.ChartValues
 import com.patrykandpatrick.vico.core.entry.ChartEntryModelProducer
 import com.patrykandpatrick.vico.core.entry.FloatEntry
+import com.pomo.R
 import com.pomo.crew.CrewTagAggregate
 import com.pomo.db.SessionEntity
 import com.pomo.stats.ChartTrend
@@ -72,8 +77,12 @@ import com.pomo.ui.components.EmptyState
 import com.pomo.ui.components.HourBarChart24
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.components.rhythmCaption
+import com.pomo.ui.theme.PomoPeakBrush
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoChartBar
+import com.pomo.ui.theme.pomoGlow
+import com.pomo.ui.theme.pomoPanel
 import com.pomo.ui.theme.tagPalette
 import com.pomo.ui.theme.tagPaletteLight
 import com.pomo.ui.theme.themed
@@ -175,7 +184,7 @@ internal fun StatsContent(
         Spacer(Modifier.height(12.dp))
         SectionHeader("Trend")
         Spacer(Modifier.height(14.dp))
-        PerDayLineChart(snapshot.chartTrend, showTodayRange = showTodayRange)
+        StatsPanel { PerDayLineChart(snapshot.chartTrend, showTodayRange = showTodayRange) }
 
         Spacer(Modifier.height(24.dp))
         TodayWeekStrip(snapshot.habit)
@@ -187,39 +196,43 @@ internal fun StatsContent(
             Spacer(Modifier.height(32.dp))
             SectionHeader(rhythmTitle)
             Spacer(Modifier.height(14.dp))
-            HourBarChart24(snapshot.rhythm)
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = rhythmCaption(snapshot.rhythm),
-                style = MaterialTheme.typography.bodyMedium,
-                color = PomoTokens.colors.onSurfaceMuted,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            StatsPanel {
+                HourBarChart24(snapshot.rhythm)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = rhythmCaption(snapshot.rhythm),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PomoTokens.colors.onSurfaceMuted,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         Spacer(Modifier.height(36.dp))
         SectionHeader("Consistency")
         Spacer(Modifier.height(14.dp))
-        HabitHeatmap(snapshot.habit)
-        Spacer(Modifier.height(14.dp))
-        HabitFooterFacts(snapshot)
+        StatsPanel {
+            HabitHeatmap(snapshot.habit)
+            Spacer(Modifier.height(14.dp))
+            HabitFooterFacts(snapshot)
+        }
 
         if (sessions.isNotEmpty() || tagBreakdown != null) {
             Spacer(Modifier.height(36.dp))
             SectionHeader("Tags")
             Spacer(Modifier.height(14.dp))
-            TagPieChart(sessions = sessions, tagColorSlots = tagColorSlots, tagBreakdown = tagBreakdown)
+            StatsPanel { TagPieChart(sessions = sessions, tagColorSlots = tagColorSlots, tagBreakdown = tagBreakdown) }
         }
 
         Spacer(Modifier.height(36.dp))
         SectionHeader("Which days")
         Spacer(Modifier.height(14.dp))
-        WeekShapeStrip(snapshot.weekShape)
+        StatsPanel { WeekShapeStrip(snapshot.weekShape) }
 
         Spacer(Modifier.height(36.dp))
         SectionHeader("Records")
         Spacer(Modifier.height(12.dp))
-        RecordsList(snapshot.records)
+        StatsPanel { RecordsList(snapshot.records) }
 
         Spacer(Modifier.height(28.dp))
         SinceFooter(snapshot.lifetime.firstDate)
@@ -383,11 +396,25 @@ private fun HabitFooterFacts(snapshot: StatsSnapshot) {
     }
 }
 
+/** Groups a Stats section on a Midnight panel; a plain full-width column in the other themes. */
+@Composable
+private fun StatsPanel(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .pomoPanel()
+                .then(if (PomoTokens.effects.panels) Modifier.padding(16.dp) else Modifier),
+        content = content,
+    )
+}
+
 @Composable
 private fun WeekShapeStrip(week: WeekShape) {
     val signal = PomoTokens.colors.accent
-    val bar = PomoTokens.colors.onSurfaceMuted
+    val bar = pomoChartBar(PomoTokens.colors.onSurfaceMuted)
     val empty = PomoTokens.colors.outline
+    val peakBrush = PomoPeakBrush
     val labels = listOf("M", "T", "W", "T", "F", "S", "S")
     val max = (week.buckets.maxOrNull() ?: 0).coerceAtLeast(1)
     val muted = PomoTokens.colors.onSurfaceMuted
@@ -411,8 +438,15 @@ private fun WeekShapeStrip(week: WeekShape) {
                             Modifier
                                 .fillMaxWidth()
                                 .height((4 + (frac * 84)).dp)
-                                .background(
-                                    if (v > 0) (if (isPeak) signal else bar) else empty,
+                                .then(
+                                    when {
+                                        v == 0 -> Modifier.background(empty)
+                                        isPeak ->
+                                            Modifier
+                                                .pomoGlow(cornerRadius = 0.dp, color = signal, blur = 10.dp, alpha = 0.5f)
+                                                .background(peakBrush)
+                                        else -> Modifier.background(bar)
+                                    },
                                 ),
                     )
                 }
@@ -593,7 +627,7 @@ private fun TrendRangePills(
                 modifier =
                     Modifier
                         .clip(RoundedCornerShape(4.dp.themed))
-                        .background(if (active) PomoTokens.colors.accent else Color.Transparent)
+                        .then(if (active) Modifier.background(PomoTokens.effects.accentBrush) else Modifier)
                         .border(1.dp, if (active) PomoTokens.colors.accent else PomoTokens.colors.outline, RoundedCornerShape(4.dp.themed))
                         .clickable { onSelect(r) }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -602,7 +636,12 @@ private fun TrendRangePills(
                 Text(
                     text = r.label,
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                    color = if (active) MaterialTheme.colorScheme.background else PomoTokens.colors.onSurfaceMuted,
+                    color =
+                        when {
+                            !active -> PomoTokens.colors.onSurfaceMuted
+                            PomoTokens.effects.glow -> PomoTokens.colors.onAccent
+                            else -> MaterialTheme.colorScheme.background
+                        },
                 )
             }
         }
@@ -678,6 +717,12 @@ private fun PerDayLineChart(
             }
         }
 
+    // Midnight sets the axis labels in Sora like the rest of the page; others keep Vico's default.
+    val context = LocalContext.current
+    val glows = PomoTokens.effects.glow
+    val axisTypeface = remember(glows) { if (glows) ResourcesCompat.getFont(context, R.font.sora_regular) else null }
+    val axisLabel = if (axisTypeface != null) axisLabelComponent(typeface = axisTypeface) else axisLabelComponent()
+
     if (chartReady) {
         Chart(
             modifier = Modifier.fillMaxWidth().height(160.dp),
@@ -689,10 +734,11 @@ private fun PerDayLineChart(
             chartModelProducer = modelProducer,
             startAxis =
                 rememberStartAxis(
+                    label = axisLabel,
                     valueFormatter = hourFormatter,
                     itemPlacer = AxisItemPlacer.Vertical.default(maxItemCount = tickCount),
                 ),
-            bottomAxis = rememberBottomAxis(valueFormatter = labelFormatter),
+            bottomAxis = rememberBottomAxis(label = axisLabel, valueFormatter = labelFormatter),
         )
     } else {
         Spacer(Modifier.fillMaxWidth().height(160.dp))
@@ -954,7 +1000,7 @@ private fun TagRangePills(
                 modifier =
                     Modifier
                         .clip(RoundedCornerShape(4.dp.themed))
-                        .background(if (active) PomoTokens.colors.accent else Color.Transparent)
+                        .then(if (active) Modifier.background(PomoTokens.effects.accentBrush) else Modifier)
                         .border(1.dp, if (active) PomoTokens.colors.accent else PomoTokens.colors.outline, RoundedCornerShape(4.dp.themed))
                         .clickable { onSelect(r) }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -963,7 +1009,12 @@ private fun TagRangePills(
                 Text(
                     text = r.label,
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                    color = if (active) MaterialTheme.colorScheme.background else PomoTokens.colors.onSurfaceMuted,
+                    color =
+                        when {
+                            !active -> PomoTokens.colors.onSurfaceMuted
+                            PomoTokens.effects.glow -> PomoTokens.colors.onAccent
+                            else -> MaterialTheme.colorScheme.background
+                        },
                 )
             }
         }

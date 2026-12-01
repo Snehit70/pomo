@@ -104,7 +104,14 @@ internal fun PairingSheet(
         }
     }
     val connected = connectedClients > 0
-    val successGreen = if (PomoTokens.colors.isDark) SuccessGreenDark else SuccessGreenLight
+    val successGreen =
+        if (PomoTokens.effects.glow) {
+            PomoTokens.colors.success
+        } else if (PomoTokens.colors.isDark) {
+            SuccessGreenDark
+        } else {
+            SuccessGreenLight
+        }
 
     PomoSheet(title = stringResource(R.string.pair_desktop_title), onDismissRequest = onDismiss) {
         Column(
@@ -147,7 +154,12 @@ internal fun PairingSheet(
                         },
                 )
             }
-            val commandBg = if (PomoTokens.colors.isDark) Color(0xFF0E0F12) else PomoTokens.colors.surface
+            val commandBg =
+                when {
+                    PomoTokens.effects.glow -> PomoTokens.colors.bg
+                    PomoTokens.colors.isDark -> Color(0xFF0E0F12)
+                    else -> PomoTokens.colors.surface
+                }
             val masked = maskedToken(data.token, tokenShown)
             Box(
                 modifier =

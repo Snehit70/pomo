@@ -1,5 +1,6 @@
 package com.pomo.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,6 +40,7 @@ public fun PomoDialog(
                     .widthIn(max = 360.dp),
             shape = MaterialTheme.shapes.large,
             color = PomoTokens.colors.surfaceElevated,
+            border = if (PomoTokens.effects.panels) BorderStroke(1.dp, PomoTokens.colors.outlineStrong) else null,
         ) {
             Column(
                 modifier =

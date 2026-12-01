@@ -62,6 +62,7 @@ import com.pomo.ui.components.PomoButton
 import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.theme.JetBrainsMono
+import com.pomo.ui.theme.PomoCardFill
 import com.pomo.ui.theme.PomoNumeric
 import com.pomo.ui.theme.PomoRadius
 import com.pomo.ui.theme.PomoTokens
@@ -271,11 +272,16 @@ private fun LoadedNotes(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(PomoRadius.Lg),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = PomoCardFill),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             Column(Modifier.padding(16.dp)) {
-                val successGreen = if (PomoTokens.colors.isDark) SuccessGreenDark else SuccessGreenLight
+                val successGreen =
+                    when {
+                        PomoTokens.effects.glow -> PomoTokens.colors.success
+                        PomoTokens.colors.isDark -> SuccessGreenDark
+                        else -> SuccessGreenLight
+                    }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         installed.versionName,
@@ -356,7 +362,7 @@ private fun LoadedNotes(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(PomoRadius.Lg),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = PomoCardFill),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             Column {
@@ -465,7 +471,7 @@ private fun NotesCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(PomoRadius.Lg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = PomoCardFill),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(Modifier.padding(16.dp)) { content() }

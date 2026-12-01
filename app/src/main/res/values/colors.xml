@@ -29,4 +29,13 @@
     <color name="status_connected">#2C8F4E</color>
     <color name="status_offline">#B8721F</color>
     <color name="gold">#E84A36</color>
+
+    <!-- Midnight, for the few platform dialogs that can't read the Compose theme. -->
+    <color name="midnight_glow">#FF00BFFF</color>
+    <color name="midnight_on_glow">#FF001F3F</color>
+    <color name="midnight_surface_elevated">#FF062B52</color>
+    <color name="midnight_outline_strong">#FF2A6A93</color>
+    <color name="midnight_on_surface">#FFE6F6FF</color>
+    <color name="midnight_muted">#FF8DB4CF</color>
+    <color name="midnight_faint">#FF5A809E</color>
 </resources>

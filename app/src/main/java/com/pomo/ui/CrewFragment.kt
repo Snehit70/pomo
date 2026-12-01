@@ -303,8 +303,16 @@ public class CrewFragment : Fragment() {
         }
     }
 
+    /** Platform dialogs don't see the Compose theme; give Midnight its own dialog overlay. */
+    private fun dialogBuilder(context: Context): AlertDialog.Builder =
+        if ((activity as? MainActivity)?.prefs?.themeMode == ThemeMode.Midnight) {
+            AlertDialog.Builder(context, R.style.ThemeOverlay_Pomo_MidnightDialog)
+        } else {
+            AlertDialog.Builder(context)
+        }
+
     private fun requestRecoveryImport() {
-        AlertDialog.Builder(requireContext())
+        dialogBuilder(requireContext())
             .setTitle("Restore Recovery")
             .setMessage(
                 "Restoring replaces this phone's current Crew identity and " +
@@ -344,7 +352,7 @@ public class CrewFragment : Fragment() {
                 addView(input)
                 addView(confirm)
             }
-        AlertDialog.Builder(context)
+        dialogBuilder(context)
             .setTitle(title)
             .setMessage(helperText)
             .setView(container)

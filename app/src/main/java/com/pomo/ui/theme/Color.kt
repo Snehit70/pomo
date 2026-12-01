@@ -37,6 +37,11 @@ public val MidnightOnSurfaceFaint: Color = Color(0xFF5A809E)
 
 // Cyan takes the signal job red has in the slate themes: live state, progress, accent.
 public val MidnightGlow: Color = Color(0xFF00BFFF)
+
+/** Ends of the Midnight screen gradient; the system bars match them. */
+public val MidnightBackdropTop: Color = Color(0xFF000C1C)
+public val MidnightBackdropBottom: Color = Color(0xFF001A36)
+
 public val MidnightTeal: Color = Color(0xFF008C8C)
 public val MidnightOnGlow: Color = Color(0xFF001F3F)
 public val MidnightSuccess: Color = Color(0xFF4ADE9B)

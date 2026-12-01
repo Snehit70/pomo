@@ -40,7 +40,9 @@ import com.pomo.R
 import com.pomo.ui.components.PomoButton
 import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.SectionHeader
+import com.pomo.ui.theme.PomoCardFill
 import com.pomo.ui.theme.PomoRadius
+import com.pomo.ui.theme.PomoTokens
 import com.pomo.update.ApkInstaller
 import com.pomo.update.DownloadOutcome
 import com.pomo.update.GithubUpdateChecker
@@ -143,7 +145,7 @@ internal fun UpdateSection(modifier: Modifier = Modifier) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(PomoRadius.Lg),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = PomoCardFill),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             Row(
@@ -205,7 +207,13 @@ internal fun UpdateSection(modifier: Modifier = Modifier) {
                                         .fillMaxWidth(s.progress)
                                         .fillMaxHeight()
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary),
+                                        .then(
+                                            if (PomoTokens.effects.glow) {
+                                                Modifier.background(PomoTokens.effects.accentBrush)
+                                            } else {
+                                                Modifier.background(MaterialTheme.colorScheme.primary)
+                                            },
+                                        ),
                             )
                         }
                     }

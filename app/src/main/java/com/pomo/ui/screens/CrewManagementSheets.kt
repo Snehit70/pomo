@@ -34,12 +34,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -60,11 +62,16 @@ import com.pomo.ui.components.PomoButtonVariant
 import com.pomo.ui.components.PomoDialog
 import com.pomo.ui.components.PomoSheet
 import com.pomo.ui.components.SectionHeader
+import com.pomo.ui.theme.PomoFigures
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.themed
 import java.util.Locale
 
-private val ManageCrewButtonShape = RoundedCornerShape(12.dp)
+private val ManageCrewButtonShape: Shape
+    @Composable
+    @ReadOnlyComposable
+    get() = RoundedCornerShape(12.dp.themed)
 
 @Composable
 internal fun ManageCrewScreen(
@@ -377,7 +384,7 @@ private fun MemberTableRow(
             modifier = Modifier.width(64.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = PomoFigures,
             textAlign = TextAlign.End,
             maxLines = 1,
         )
@@ -613,7 +620,7 @@ private fun PreviewStat(
             text = value,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = PomoFigures,
             fontWeight = FontWeight.SemiBold,
         )
     }

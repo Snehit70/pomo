@@ -56,6 +56,7 @@ public fun SegmentedToggle(
     enabled: Boolean = true,
 ) {
     val tokens = PomoTokens.colors
+    val lit = PomoTokens.effects.glow
     val last = options.lastIndex
     // Four or more segments leave no room for icon + label on a phone; drop the icons.
     val showIcons = options.size <= 3
@@ -78,7 +79,7 @@ public fun SegmentedToggle(
                         .zIndex(if (selected) 1f else 0f)
                         .clip(shape)
                         .background(if (selected) tokens.focus.copy(alpha = 0.18f) else Color.Transparent)
-                        .border(1.dp, tokens.outline, shape)
+                        .border(1.dp, if (selected && lit) tokens.focus else tokens.outline, shape)
                         .selectable(
                             selected = selected,
                             enabled = enabled,

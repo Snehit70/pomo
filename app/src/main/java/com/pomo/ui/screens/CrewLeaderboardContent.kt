@@ -62,11 +62,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,10 +83,13 @@ import com.pomo.ui.components.SectionHeader
 import com.pomo.ui.components.SegmentedToggle
 import com.pomo.ui.components.SegmentedToggleOption
 import com.pomo.ui.components.StatTile
+import com.pomo.ui.theme.PomoFigures
 import com.pomo.ui.theme.PomoMotion
 import com.pomo.ui.theme.PomoTokens
 import com.pomo.ui.theme.isReducedMotion
 import com.pomo.ui.theme.pomoBackdrop
+import com.pomo.ui.theme.pomoChartBar
+import com.pomo.ui.theme.pomoPanelFill
 import com.pomo.ui.theme.themed
 import java.time.Instant
 import java.time.LocalDate
@@ -384,7 +387,7 @@ private fun CrewHeader(
                 text = freshnessLabel(board, isSyncing),
                 style = MaterialTheme.typography.labelSmall,
                 color = freshnessColor(board, isSyncing),
-                fontFamily = FontFamily.Monospace,
+                fontFamily = PomoFigures,
             )
         }
         IconButton(
@@ -556,6 +559,7 @@ private fun CrewSummary(rows: List<CrewBoardRow>) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp.themed))
+                .pomoPanelFill()
                 .border(1.dp, PomoTokens.colors.outline, RoundedCornerShape(10.dp.themed))
                 .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -591,7 +595,7 @@ private fun YourStanding(
                 text = self.rank?.let { if (it in tiedRanks) "=$it" else "#$it" } ?: "—",
                 style = MaterialTheme.typography.headlineLarge,
                 color = accent,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = PomoFigures,
             )
             Spacer(Modifier.width(12.dp))
             Text(
@@ -682,7 +686,7 @@ private fun CrewPositionScale(rows: List<CrewBoardRow>) {
                         ),
                 style = MaterialTheme.typography.labelSmall,
                 color = muted,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = PomoFigures,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
@@ -703,7 +707,7 @@ private fun CrewPositionScale(rows: List<CrewBoardRow>) {
                             ),
                     style = MaterialTheme.typography.labelSmall,
                     color = markerColor,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = PomoFigures,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,
@@ -820,7 +824,14 @@ private fun CrewRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(if (row.isSelf) PomoTokens.colors.surfaceElevated else MaterialTheme.colorScheme.background)
+                .background(
+                    when {
+                        row.isSelf -> PomoTokens.colors.surfaceElevated
+                        // Midnight lets the gradient run under the list instead of flat bands.
+                        PomoTokens.effects.panels -> Color.Transparent
+                        else -> MaterialTheme.colorScheme.background
+                    },
+                )
                 .clickable(onClick = onClick)
                 .alpha(if (row.isStale) 0.58f else 1f)
                 .semantics {
@@ -834,7 +845,7 @@ private fun CrewRow(
             modifier = Modifier.width(42.dp),
             style = MaterialTheme.typography.titleMedium,
             color = if (row.rank == 1) PomoTokens.colors.accent else PomoTokens.colors.onSurfaceMuted,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = PomoFigures,
             fontWeight = FontWeight.SemiBold,
         )
         Avatar(
@@ -865,7 +876,7 @@ private fun CrewRow(
             formatMinutes(row.selectedFocusMinutes),
             style = MaterialTheme.typography.titleMedium,
             color = if (row.isSelf) PomoTokens.colors.accent else MaterialTheme.colorScheme.onSurface,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = PomoFigures,
             textAlign = TextAlign.End,
         )
     }
@@ -890,7 +901,7 @@ private fun SevenDayBars(row: CrewBoardRow) {
                 when {
                     value == max && value > 0 -> PomoTokens.colors.accent
                     value == 0 -> PomoTokens.colors.onSurfaceFaint
-                    else -> PomoTokens.colors.onSurface
+                    else -> pomoChartBar(PomoTokens.colors.onSurface)
                 }
             Box(
                 modifier =
@@ -973,21 +984,21 @@ private fun MemberIdentityStrip(
                 text = row.rank?.let { "#$it" } ?: "—",
                 style = MaterialTheme.typography.headlineSmall,
                 color = PomoTokens.colors.accent,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = PomoFigures,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 text = "${row.currentStreak}d streak · ${row.identityPublicKey.take(4).uppercase(Locale.ROOT)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = PomoTokens.colors.onSurfaceFaint,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = PomoFigures,
             )
         }
         Text(
             text = formatMinutes(row.selectedFocusMinutes),
             style = MaterialTheme.typography.headlineSmall,
             color = PomoTokens.colors.onSurface,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = PomoFigures,
         )
     }
 }
@@ -1011,7 +1022,7 @@ private fun MemberHistoryBars(row: CrewBoardRow) {
                     text = "BEST ${formatMinutes(it.focusMinutes)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = PomoTokens.colors.onSurfaceFaint,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = PomoFigures,
                 )
             }
         }
@@ -1036,7 +1047,7 @@ private fun MemberHistoryBars(row: CrewBoardRow) {
                                 when {
                                     day.focusMinutes == 0 -> PomoTokens.colors.outline
                                     day.focusMinutes == max -> PomoTokens.colors.accent
-                                    else -> PomoTokens.colors.outlineStrong
+                                    else -> pomoChartBar(PomoTokens.colors.outlineStrong)
                                 },
                             ),
                 )
@@ -1138,7 +1149,7 @@ private fun ComparisonBar(
             modifier = Modifier.width(72.dp),
             style = MaterialTheme.typography.labelLarge,
             color = if (ahead) accent else PomoTokens.colors.onSurfaceMuted,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = PomoFigures,
             textAlign = TextAlign.End,
         )
     }
