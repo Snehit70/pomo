@@ -97,7 +97,6 @@ public fun TimerScreen(
     onUndoExtension: () -> Unit = {},
     availableTags: List<String> = emptyList(),
 ) {
-    val colors = PomoTokens.colors
     val isRunning = state?.status == TimerState.STATUS_RUNNING
     val isPaused = state?.status == TimerState.STATUS_PAUSED
     val phaseLabel =
