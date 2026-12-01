@@ -7,7 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -16,17 +20,22 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
+import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.pomo.notifications.AlertsNotifier
 import com.pomo.service.PomodoroService
 import com.pomo.service.PomodoroServiceStarter
 import com.pomo.ui.TimerFragment
+import com.pomo.ui.theme.THEME_MODE_PREF_KEY
+import com.pomo.ui.theme.pomoColors
 import com.pomo.update.ForegroundUpdateCheck
 import com.pomo.util.UtilPreferenceManager
 import kotlinx.coroutines.launch
@@ -43,6 +52,12 @@ public class MainActivity : AppCompatActivity() {
     private lateinit var navView: BottomNavigationView
     private val alertsNotifier: AlertsNotifier by lazy { AlertsNotifier(this) }
     private val foregroundUpdateCheck = ForegroundUpdateCheck()
+
+    // Held as a field: SharedPreferences keeps listeners weakly.
+    private val themePrefListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == THEME_MODE_PREF_KEY) applyThemeChrome()
+        }
 
     private val connection =
         object : ServiceConnection {
@@ -114,6 +129,9 @@ public class MainActivity : AppCompatActivity() {
             NavigationUI.onNavDestinationSelected(item, navController)
         }
         navView.setOnItemReselectedListener { }
+        applyThemeChrome()
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .registerOnSharedPreferenceChangeListener(themePrefListener)
 
         startService()
         requestNotificationPermission()
@@ -143,6 +161,37 @@ public class MainActivity : AppCompatActivity() {
             }
         runCatching { navController.navigate(destination) }
             .onFailure { Log.w(TAG, "Could not open notification target '$target'", it) }
+    }
+
+    /**
+     * Paints the View-based chrome (bottom nav, window, system bars) from the chosen theme.
+     * Compose screens theme themselves; without this the nav bar follows only the system
+     * night setting and ignores the Light, Dark and Midnight choices.
+     */
+    private fun applyThemeChrome() {
+        val systemIsDark =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val colors = prefs.themeMode.pomoColors(systemIsDark)
+        val bg = colors.bg.toArgb()
+        val itemTint =
+            ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(colors.focus.toArgb(), colors.onSurfaceMuted.toArgb()),
+            )
+        navView.setBackgroundColor(bg)
+        navView.itemIconTintList = itemTint
+        navView.itemTextColor = itemTint
+        navView.itemActiveIndicatorColor = ColorStateList.valueOf(colors.focus.copy(alpha = 0.18f).toArgb())
+        window.setBackgroundDrawable(ColorDrawable(bg))
+        @Suppress("DEPRECATION")
+        window.statusBarColor = bg
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = bg
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !colors.isDark
+            isAppearanceLightNavigationBars = !colors.isDark
+        }
     }
 
     /** The Achievements page opened, so the member has seen whatever earned the dot; clear it. */
@@ -288,6 +337,8 @@ public class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .unregisterOnSharedPreferenceChangeListener(themePrefListener)
         if (isBound) {
             unbindService(connection)
             isBound = false

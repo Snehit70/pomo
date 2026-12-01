@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-public enum class ThemeMode { System, Light, Dark }
+public enum class ThemeMode { System, Light, Dark, Midnight }
 
 public data class PomoColors(
     val bg: Color,
@@ -25,6 +25,8 @@ public data class PomoColors(
     val warn: Color,
     val danger: Color,
     val isDark: Boolean,
+    // Content drawn on a focus/accent fill (FAB icon, switch thumb, filled buttons).
+    val onAccent: Color = Color.White,
 )
 
 public val DarkPomoColors: PomoColors =
@@ -65,6 +67,35 @@ public val LightPomoColors: PomoColors =
         isDark = false,
     )
 
+public val MidnightPomoColors: PomoColors =
+    PomoColors(
+        bg = MidnightBg,
+        surface = MidnightSurface,
+        surfaceElevated = MidnightSurfaceElevated,
+        outline = MidnightOutline,
+        outlineStrong = MidnightOutlineStrong,
+        onSurface = MidnightOnSurface,
+        onSurfaceMuted = MidnightOnSurfaceMuted,
+        onSurfaceFaint = MidnightOnSurfaceFaint,
+        focus = MidnightGlow,
+        breakColor = MidnightGlow,
+        accent = MidnightGlow,
+        success = MidnightSuccess,
+        warn = MidnightWarn,
+        danger = MidnightDanger,
+        isDark = true,
+        onAccent = MidnightOnGlow,
+    )
+
+/** Resolves the palette for a theme preference; System follows the device's dark setting. */
+public fun ThemeMode.pomoColors(systemIsDark: Boolean): PomoColors =
+    when (this) {
+        ThemeMode.Dark -> DarkPomoColors
+        ThemeMode.Light -> LightPomoColors
+        ThemeMode.Midnight -> MidnightPomoColors
+        ThemeMode.System -> if (systemIsDark) DarkPomoColors else LightPomoColors
+    }
+
 public val LocalPomoColors: androidx.compose.runtime.ProvidableCompositionLocal<PomoColors> =
     staticCompositionLocalOf { DarkPomoColors }
 
@@ -72,7 +103,7 @@ public fun PomoColors.toMaterialScheme(): androidx.compose.material3.ColorScheme
     if (isDark) {
         darkColorScheme(
             primary = focus,
-            onPrimary = Color.White,
+            onPrimary = onAccent,
             primaryContainer = focus.copy(alpha = 0.18f),
             onPrimaryContainer = focus,
             secondary = breakColor,
@@ -100,7 +131,7 @@ public fun PomoColors.toMaterialScheme(): androidx.compose.material3.ColorScheme
     } else {
         lightColorScheme(
             primary = focus,
-            onPrimary = Color.White,
+            onPrimary = onAccent,
             primaryContainer = focus.copy(alpha = 0.14f),
             onPrimaryContainer = focus,
             secondary = breakColor,
@@ -108,7 +139,7 @@ public fun PomoColors.toMaterialScheme(): androidx.compose.material3.ColorScheme
             secondaryContainer = breakColor.copy(alpha = 0.14f),
             onSecondaryContainer = breakColor,
             tertiary = accent,
-            onTertiary = Color.White,
+            onTertiary = onAccent,
             tertiaryContainer = accent.copy(alpha = 0.14f),
             onTertiaryContainer = accent,
             background = bg,
@@ -133,13 +164,7 @@ public fun PomoTheme(
     systemIsDark: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val useDark =
-        when (mode) {
-            ThemeMode.Dark -> true
-            ThemeMode.Light -> false
-            ThemeMode.System -> systemIsDark
-        }
-    val pomoColors = if (useDark) DarkPomoColors else LightPomoColors
+    val pomoColors = mode.pomoColors(systemIsDark)
     androidx.compose.runtime.CompositionLocalProvider(LocalPomoColors provides pomoColors) {
         MaterialTheme(
             colorScheme = pomoColors.toMaterialScheme(),

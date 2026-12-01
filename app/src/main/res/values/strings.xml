@@ -195,16 +195,18 @@
     <!-- Goals -->
     <string name="category_goals">Goals</string>
     <string name="theme_mode_title">Theme mode</string>
-    <string name="theme_mode_summary">Follow system, light, or dark</string>
+    <string name="theme_mode_summary">Follow system, light, dark, or midnight</string>
     <string-array name="theme_mode_entries">
         <item>System</item>
         <item>Light</item>
         <item>Dark</item>
+        <item>Midnight</item>
     </string-array>
     <string-array name="theme_mode_values">
         <item>system</item>
         <item>light</item>
         <item>dark</item>
+        <item>midnight</item>
     </string-array>
     <string name="daily_goal_title">Daily goal</string>
     <string name="daily_goal_summary">Completed blocks to reach each day</string>

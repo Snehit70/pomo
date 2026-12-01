@@ -57,6 +57,8 @@ public fun SegmentedToggle(
 ) {
     val tokens = PomoTokens.colors
     val last = options.lastIndex
+    // Four or more segments leave no room for icon + label on a phone; drop the icons.
+    val showIcons = options.size <= 3
     Row(modifier = modifier.height(40.dp).selectableGroup()) {
         options.forEachIndexed { index, option ->
             val selected = option.value == selectedValue
@@ -92,7 +94,7 @@ public fun SegmentedToggle(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    if (option.icon != null) {
+                    if (showIcons && option.icon != null) {
                         Icon(
                             option.icon,
                             contentDescription = null,

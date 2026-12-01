@@ -24,6 +24,25 @@ public val LightOnSurface: Color = Color(0xFF232730)
 public val LightOnSurfaceMuted: Color = Color(0xFF5A5F6A)
 public val LightOnSurfaceFaint: Color = Color(0xFF8E929B)
 
+// Midnight Glow — deep navy ground, electric cyan glow (design/reference/palette-midnight-glow.png).
+// Ramp from the reference: #001F3F navy -> #008C8C teal -> #00BFFF cyan. Always a dark ground.
+public val MidnightBg: Color = Color(0xFF001226)
+public val MidnightSurface: Color = Color(0xFF001F3F)
+public val MidnightSurfaceElevated: Color = Color(0xFF062B52)
+public val MidnightOutline: Color = Color(0xFF113B66)
+public val MidnightOutlineStrong: Color = Color(0xFF2A6A93)
+public val MidnightOnSurface: Color = Color(0xFFE6F6FF)
+public val MidnightOnSurfaceMuted: Color = Color(0xFF8DB4CF)
+public val MidnightOnSurfaceFaint: Color = Color(0xFF5A809E)
+
+// Cyan takes the signal job red has in the slate themes: live state, progress, accent.
+public val MidnightGlow: Color = Color(0xFF00BFFF)
+public val MidnightTeal: Color = Color(0xFF008C8C)
+public val MidnightOnGlow: Color = Color(0xFF001F3F)
+public val MidnightSuccess: Color = Color(0xFF4ADE9B)
+public val MidnightWarn: Color = Color(0xFFFFC857)
+public val MidnightDanger: Color = Color(0xFFFF6B6B)
+
 // Signal red — the single accent. Marks live state, peak values, current marker, danger.
 public val SignalDark: Color = Color(0xFFE84A36)
 public val SignalLight: Color = Color(0xFFC0331F)

@@ -735,7 +735,7 @@ private fun ControlsRow(
                 onToggle()
             },
             containerColor = colors.accent,
-            contentColor = Color.White,
+            contentColor = colors.onAccent,
             shape = CircleShape,
             modifier = Modifier.size(72.dp),
         ) {

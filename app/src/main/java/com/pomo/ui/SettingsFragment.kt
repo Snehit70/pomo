@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
@@ -487,6 +488,11 @@ public class SettingsFragment : Fragment(), SharedPreferences.OnSharedPreference
                                 ThemeMode.Dark.preferenceValue,
                                 ThemeMode.Dark.displayName,
                                 icon = Icons.Outlined.DarkMode,
+                            ),
+                            SettingsItem.Choice(
+                                ThemeMode.Midnight.preferenceValue,
+                                ThemeMode.Midnight.displayName,
+                                icon = Icons.Outlined.NightsStay,
                             ),
                         ),
                 ),

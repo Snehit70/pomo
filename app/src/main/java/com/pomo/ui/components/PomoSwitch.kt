@@ -39,7 +39,7 @@ public fun PomoSwitch(
     val thumbOffset by animateDpAsState(if (checked) 22.dp else 6.dp, tween(150), label = "thumb-offset")
     val trackColor = if (checked) tokens.focus else Color.Transparent
     val borderColor = if (checked) tokens.focus else tokens.outline
-    val thumbColor = if (checked) Color.White else tokens.outlineStrong
+    val thumbColor = if (checked) tokens.onAccent else tokens.outlineStrong
     Box(
         modifier =
             modifier
