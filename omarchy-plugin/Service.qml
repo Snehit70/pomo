@@ -136,13 +136,15 @@ Item {
   // Explicit-length focus block, driven by external timers such as boond.
   function startFocus(minutes) { if (minutes > 0) sendCmd({ cmd: "start", minutes: minutes }) }
   function extendBy(minutes) { if (minutes > 0) sendCmd({ cmd: "extend", seconds: Math.round(minutes * 60) }) }
+  function shrinkBy(minutes) { if (minutes > 0) sendCmd({ cmd: "shrink", seconds: Math.round(minutes * 60) }) }
 
-  // omarchy-shell raja.pomo-timer start 25 | extend 10 | stop | state
+  // omarchy-shell raja.pomo-timer start 25 | extend 10 | shrink 10 | stop | state
   IpcHandler {
     target: "raja.pomo-timer"
 
     function start(minutes: real): void { root.startFocus(minutes) }
     function extend(minutes: real): void { root.extendBy(minutes) }
+    function shrink(minutes: real): void { root.shrinkBy(minutes) }
     function stop(): void { if (root.status !== "stopped") root.reset() }
     function state(): string {
       return JSON.stringify({ ready: root.ready, mode: root.mode, status: root.status, phase: root.phase,

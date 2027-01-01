@@ -255,7 +255,7 @@ class PomoClient:
     def apply_result(self, tag, result):
         if tag == "connect":
             self._apply_connect_result(result)
-        elif tag in ("toggle", "skip", "reset", "extend", "start"):
+        elif tag in ("toggle", "skip", "reset", "extend", "start", "shrink"):
             self._apply_gesture_result(tag, result)
         elif tag == "soft_resync":
             self._apply_soft_resync_result(result)
@@ -1430,13 +1430,27 @@ class PomoClient:
             "tag": "",
         }
 
+    def shrink_payload(self, seconds):
+        """Adopt body for the live block with `seconds` less. The phone only adds time over /api/extend, but it
+        always adopts the session it already runs: same start_time and phase (TimerAdoptPayloads.canAdopt)."""
+        body = self.adopt_payload()
+        if self.model.status != "running" or not 0 < seconds < body["remaining"]:
+            return None
+        body["remaining"] -= float(seconds)
+        body["duration"] -= float(seconds)
+        return body
+
     def send_gesture(self, gesture):
         """Returns True when the gesture went async on the phone path (busy
         stays set until the result lands), False when applied locally."""
-        # "start:<sec>" / "extend:<sec>" carry an explicit length.
+        # "start:<sec>" / "extend:<sec>" / "shrink:<sec>" carry an explicit length.
         gesture, _, arg = gesture.partition(":")
         seconds = int(arg) if arg.isdigit() else 0
         if self.phone_commands_active():
+            shorter = self.shrink_payload(seconds) if gesture == "shrink" else None
+            if gesture == "shrink" and shorter is None:
+                self.note_error("shrink refused: not that much time left")
+                return False
             self.busy = True
             if gesture == "toggle":
                 self.post_command("toggle", "/api/toggle", "")
@@ -1448,6 +1462,8 @@ class PomoClient:
                 self.post_command("extend", "/api/extend", {"seconds_delta": seconds or EXTEND_SECONDS})
             elif gesture == "start":
                 self.post_command("start", "/api/timer/adopt", self.focus_payload(seconds))
+            elif gesture == "shrink":
+                self.post_command("shrink", "/api/timer/adopt", shorter)
             return True
         if not self.model.local_owner:
             return False
@@ -1461,4 +1477,6 @@ class PomoClient:
             self.model.extend(seconds or EXTEND_SECONDS)
         elif gesture == "start":
             self.model.start_focus(seconds)
+        elif gesture == "shrink":
+            self.model.shrink(seconds)
         return False

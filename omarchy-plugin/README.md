@@ -83,9 +83,12 @@ Other programs on the desk can drive the timer. Lengths are in minutes:
 ```bash
 omarchy-shell raja.pomo-timer start 25
 omarchy-shell raja.pomo-timer extend 10
+omarchy-shell raja.pomo-timer shrink 10
 omarchy-shell raja.pomo-timer stop
 omarchy-shell raja.pomo-timer state
 ```
+
+`shrink` keeps the same session, and does nothing when that much time isn't left.
 
 Run the plugin validator after source changes, then reload the shell:
 

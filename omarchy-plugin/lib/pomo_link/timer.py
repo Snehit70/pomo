@@ -306,6 +306,19 @@ class TimerModel:
         self.remaining += float(seconds_delta)
         self.arm_running_baseline()
 
+    def shrink(self, seconds_delta):
+        """Take time off the live block. Its start stays, so it is the same session."""
+        if not self.local_owner:
+            return
+        if not self.is_running():
+            return
+        self.snap_remaining()
+        if not 0 < seconds_delta < self.remaining:
+            return
+        self.duration -= float(seconds_delta)
+        self.remaining -= float(seconds_delta)
+        self.arm_running_baseline()
+
     def tick(self):
         if not self.local_owner:
             return None

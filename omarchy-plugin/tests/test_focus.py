@@ -41,6 +41,40 @@ class FocusCommandTest(unittest.TestCase):
         reply = self.engine.handle_line('{"cmd":"extend","seconds":120}')
         self.assertEqual(reply["duration"], 720)
 
+    def test_shrink_takes_time_off_the_same_block(self):
+        self.engine.client.set_mode("OFFLINE")
+        began = self.engine.handle_line('{"cmd":"start","minutes":25}')["start_time"]
+        reply = self.engine.handle_line('{"cmd":"shrink","seconds":600}')
+        self.assertEqual((reply["duration"], reply["start_time"], reply["status"]), (900, began, "running"))
+        self.assertGreaterEqual(reply["remaining"], 899)
+        for line in ('{"cmd":"shrink","seconds":900}', '{"cmd":"shrink"}', '{"cmd":"shrink","minutes":-5}'):
+            self.engine.handle_line(line)
+            self.assertEqual(self.engine.model.duration, 900, line)
+        self.engine.handle_line('{"cmd":"toggle"}')
+        self.engine.handle_line('{"cmd":"shrink","minutes":5}')
+        self.assertEqual(self.engine.model.duration, 900, "a paused one stays as it is")
+
+    def test_synced_shrink_posts_the_same_session(self):
+        client = self.engine.client
+        client.host, client.port, client.token = "phone", 9876, "token"
+        self.engine.client.set_mode("OFFLINE")
+        self.engine.handle_line('{"cmd":"start","minutes":25}')
+        began = self.engine.model.start_time
+        client.set_mode("SYNCED")
+        posted = []
+        client.post_command = lambda tag, path, body=None: posted.append((tag, path, body))
+        self.engine._handle_ipc_line('{"cmd":"shrink","minutes":10}')
+        self.engine.drain_pending_gesture()
+        (tag, path, body), = posted
+        self.assertEqual((tag, path), ("shrink", "/api/timer/adopt"))
+        self.assertEqual((body["start_time"], body["phase"], body["status"], body["duration"]), (began, "work", "running", 900.0))
+        self.assertTrue(890 < body["remaining"] <= 900)
+        client.busy = False
+        self.engine._handle_ipc_line('{"cmd":"shrink","minutes":30}')
+        self.engine.drain_pending_gesture()
+        self.assertEqual(len(posted), 1, "more than what is left is refused")
+        self.assertFalse(client.busy)
+
     def test_plain_extend_keeps_default(self):
         self.engine.client.set_mode("OFFLINE")
         self.engine.handle_line('{"cmd":"start","minutes":10}')
