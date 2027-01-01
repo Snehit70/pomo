@@ -8,7 +8,12 @@ Item {
   property var shell: null
   property var manifest: null
 
-  readonly property string sourceDir: manifest && manifest.__sourceDir ? String(manifest.__sourceDir) : ""
+  readonly property string sourceDir: {
+    if (manifest && manifest.__sourceDir) return String(manifest.__sourceDir)
+    var url = Qt.resolvedUrl(".").toString()
+    if (url.indexOf("file://") === 0) return decodeURIComponent(url.substring(7)).replace(/\/+$/, "")
+    return ""
+  }
   readonly property string linkPath: sourceDir === "" ? "" : sourceDir + "/bin/pomo-link"
 
   property bool ready: false

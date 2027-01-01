@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Ui
 import "today.js" as Today
+import qs.Commons as Commons
 
 Panel {
   id: root
@@ -17,8 +18,8 @@ Panel {
   readonly property bool hasSavedPairing: !!(pomo && pomo.hasToken)
   readonly property bool pairingFormVisible: !hasSavedPairing || replacePairingRequested
 
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(contentForeground, 1.55)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
@@ -48,8 +49,8 @@ Panel {
   }
 
   function setCenterHoverRevealSuppressed(value) {
-    if (root.bar && "centerHoverRevealSuppressed" in root.bar)
-      root.bar.centerHoverRevealSuppressed = value
+    if (root.bar && typeof root.bar.setCenterHoverRevealSuppressed === "function")
+      root.bar.setCenterHoverRevealSuppressed(value)
   }
 
   function persistSettings(values) {
@@ -306,12 +307,11 @@ Panel {
 
             Text {
               width: parent.width
-              // Pairing hint reuses existing service props only (host/port/
-              // hasToken/mode): pinned host:port vs discovering, no new props.
+              // The address was typed in or found by mDNS; the mode tells whether it answers.
               text: root.hasSavedPairing
-                ? ("Token saved" + (root.pomo.host
-                    ? " · " + root.pomo.host + ":" + root.pomo.port + " (pinned)"
-                    : " · discovering phone" + (root.pomo.mode ? " (" + root.pomo.mode + ")" : "")))
+                ? ("Token saved · "
+                    + (root.pomo.host ? root.pomo.host + ":" + root.pomo.port : "discovering phone")
+                    + (root.pomo.mode ? " (" + root.pomo.mode + ")" : ""))
                 : "No token saved"
               color: root.dim
               font.family: root.contentFontFamily
@@ -340,6 +340,7 @@ Panel {
                 placeholderText: "Paste {url, token} from Pomo Settings"
                 foreground: root.contentForeground
                 font.family: root.contentFontFamily
+                Keys.onEscapePressed: function(event) { root.close(); event.accepted = true }
               }
 
               Row {
@@ -352,6 +353,7 @@ Panel {
                   placeholderText: "Host (optional, skips mDNS)"
                   foreground: root.contentForeground
                   font.family: root.contentFontFamily
+                  Keys.onEscapePressed: function(event) { root.close(); event.accepted = true }
                 }
 
                 TextField {
@@ -362,6 +364,7 @@ Panel {
                   foreground: root.contentForeground
                   font.family: root.contentFontFamily
                   inputMethodHints: Qt.ImhDigitsOnly
+                  Keys.onEscapePressed: function(event) { root.close(); event.accepted = true }
                 }
               }
 
@@ -372,15 +375,35 @@ Panel {
                 placeholderText: "Pairing token"
                 foreground: root.contentForeground
                 font.family: root.contentFontFamily
+                Keys.onEscapePressed: function(event) { root.close(); event.accepted = true }
               }
 
-              Button {
+              Row {
                 width: parent.width
-                text: "Save pairing"
-                foreground: root.contentForeground
-                fontFamily: root.contentFontFamily
-                bordered: true
-                onClicked: root.savePairing()
+                spacing: Style.space(8)
+
+                Button {
+                  width: (parent.width - parent.spacing) / 2
+                  text: "Save pairing"
+                  foreground: root.contentForeground
+                  fontFamily: root.contentFontFamily
+                  bordered: true
+                  onClicked: root.savePairing()
+                }
+
+                Button {
+                  width: (parent.width - parent.spacing) / 2
+                  text: root.replacePairingRequested ? "Cancel" : "Close"
+                  foreground: root.contentForeground
+                  fontFamily: root.contentFontFamily
+                  bordered: true
+                  onClicked: {
+                    if (root.replacePairingRequested)
+                      root.replacePairingRequested = false
+                    else
+                      root.close()
+                  }
+                }
               }
             }
           }
