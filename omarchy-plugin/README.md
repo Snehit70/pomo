@@ -78,6 +78,15 @@ The directory is owner-only (`0700`) and the config file is owner-only
 - The service persists pairing, timer snapshots, and queued sessions under the
   same Pomo data directory.
 
+Other programs on the desk can drive the timer. Lengths are in minutes:
+
+```bash
+omarchy-shell raja.pomo-timer start 25
+omarchy-shell raja.pomo-timer extend 10
+omarchy-shell raja.pomo-timer stop
+omarchy-shell raja.pomo-timer state
+```
+
 Run the plugin validator after source changes, then reload the shell:
 
 ```bash

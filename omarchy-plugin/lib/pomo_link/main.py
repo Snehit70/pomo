@@ -431,7 +431,16 @@ class Engine:
         if cmd == "ping":
             self.emit_status(force=True)
             return self.last_status
-        if cmd in GESTURE_COMMANDS:
+        if cmd == "start" or (cmd == "extend" and ("seconds" in payload or "minutes" in payload)):
+            # Explicit-length focus block (boond): {"cmd":"start","minutes":25}.
+            try:
+                seconds = int(float(payload.get("seconds") or 0) or float(payload.get("minutes") or payload.get("arg") or 0) * 60)
+            except (TypeError, ValueError):
+                seconds = 0
+            if seconds <= 0 or seconds > 24 * 3600:
+                return {"type": "error", "error": "invalid duration"}
+            cmd = "%s:%d" % (cmd, seconds)
+        if cmd.partition(":")[0] in GESTURE_COMMANDS + ("start",):
             now = time.monotonic()
             if self._handling_ipc:
                 if self._is_repeat_ipc_gesture(cmd):

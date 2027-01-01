@@ -255,7 +255,7 @@ class PomoClient:
     def apply_result(self, tag, result):
         if tag == "connect":
             self._apply_connect_result(result)
-        elif tag in ("toggle", "skip", "reset", "extend"):
+        elif tag in ("toggle", "skip", "reset", "extend", "start"):
             self._apply_gesture_result(tag, result)
         elif tag == "soft_resync":
             self._apply_soft_resync_result(result)
@@ -1403,11 +1403,39 @@ class PomoClient:
             if self.model.local_owner:
                 self.replay_gesture = tag
             return
+        if code == 409 and tag == "start":
+            # Adopt refused: the phone keeps a live timer with less time left.
+            # Show the phone's clock rather than a desk timer it never took.
+            try:
+                doc = json.loads(response) if response else {}
+            except json.JSONDecodeError:
+                doc = {}
+            if isinstance(doc, dict) and isinstance(doc.get("state"), dict):
+                self.apply_phone_object(doc["state"], force=True)
+            self.note_error("start refused: phone timer busy")
+            return
         self.note_error("%s failed: http %s" % (tag, code))
+
+    def focus_payload(self, seconds):
+        """Adopt body for a fresh work block of `seconds` (see start_focus)."""
+        seconds = float(max(1, int(seconds)))
+        return {
+            "status": "running",
+            "phase": "work",
+            "remaining": seconds,
+            "duration": seconds,
+            "start_time": float(int(time.time())),
+            "completed": self.model.completed,
+            "daily_goal": self.model.goal,
+            "tag": "",
+        }
 
     def send_gesture(self, gesture):
         """Returns True when the gesture went async on the phone path (busy
         stays set until the result lands), False when applied locally."""
+        # "start:<sec>" / "extend:<sec>" carry an explicit length.
+        gesture, _, arg = gesture.partition(":")
+        seconds = int(arg) if arg.isdigit() else 0
         if self.phone_commands_active():
             self.busy = True
             if gesture == "toggle":
@@ -1417,7 +1445,9 @@ class PomoClient:
             elif gesture == "reset":
                 self.post_command("reset", "/api/reset", "")
             elif gesture == "extend":
-                self.post_command("extend", "/api/extend", {"seconds_delta": EXTEND_SECONDS})
+                self.post_command("extend", "/api/extend", {"seconds_delta": seconds or EXTEND_SECONDS})
+            elif gesture == "start":
+                self.post_command("start", "/api/timer/adopt", self.focus_payload(seconds))
             return True
         if not self.model.local_owner:
             return False
@@ -1428,5 +1458,7 @@ class PomoClient:
         elif gesture == "reset":
             self.model.reset()
         elif gesture == "extend":
-            self.model.extend(EXTEND_SECONDS)
+            self.model.extend(seconds or EXTEND_SECONDS)
+        elif gesture == "start":
+            self.model.start_focus(seconds)
         return False
