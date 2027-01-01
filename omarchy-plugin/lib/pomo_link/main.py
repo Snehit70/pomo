@@ -388,6 +388,7 @@ class Engine:
             return
         self.client.replay_gesture = None
         self.pending_ipc_gestures.insert(0, replay)
+        self.pending_ipc_at.insert(0, time.monotonic())
 
     def _handle_ipc_line(self, line):
         self._handling_ipc = True

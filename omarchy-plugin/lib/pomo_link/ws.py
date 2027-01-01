@@ -256,6 +256,8 @@ class Rfc6455Client:
             except BlockingIOError as exc:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
+                    if len(view) < len(frame):
+                        self._teardown_socket()  # half a frame is out; nothing may follow it
                     raise WebSocketError("send would block") from exc
                 try:
                     _, writable, _ = select.select([], [sock], [], remaining)
@@ -266,6 +268,8 @@ class Rfc6455Client:
                     self._teardown_socket()
                     raise WebSocketError("send failed") from sel_exc
                 if not writable:
+                    if len(view) < len(frame):
+                        self._teardown_socket()  # half a frame is out; nothing may follow it
                     raise WebSocketError("send would block") from exc
                 continue
             except socket.timeout as exc:

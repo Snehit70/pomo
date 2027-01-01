@@ -182,6 +182,8 @@ class PomoClient:
         # A gesture whose phone POST failed while the link was not SYNCED; the
         # engine re-applies it locally once OFFLINE owns the clock.
         self.replay_gesture = None
+        # The command as sent, with its length: "start:1500". Result tags only have the name.
+        self.sent_gesture = ""
         self.resync_after_command = False
         self.last_ping_at = 0.0
         self.connect_failures = 0
@@ -1401,7 +1403,8 @@ class PomoClient:
             if self.mode != "UNPAIRED":
                 self.enter_offline("phone unreachable")
             if self.model.local_owner:
-                self.replay_gesture = tag
+                whole = self.sent_gesture
+                self.replay_gesture = whole if whole.partition(":")[0] == tag else tag
             return
         if code == 409 and tag == "start":
             # Adopt refused: the phone keeps a live timer with less time left.
@@ -1444,6 +1447,7 @@ class PomoClient:
         """Returns True when the gesture went async on the phone path (busy
         stays set until the result lands), False when applied locally."""
         # "start:<sec>" / "extend:<sec>" / "shrink:<sec>" carry an explicit length.
+        self.sent_gesture = gesture
         gesture, _, arg = gesture.partition(":")
         seconds = int(arg) if arg.isdigit() else 0
         if self.phone_commands_active():

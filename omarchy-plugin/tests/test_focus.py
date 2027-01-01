@@ -75,6 +75,22 @@ class FocusCommandTest(unittest.TestCase):
         self.assertEqual(len(posted), 1, "more than what is left is refused")
         self.assertFalse(client.busy)
 
+    def test_a_command_lost_with_the_phone_runs_here_with_its_length(self):
+        client = self.engine.client
+        client.host, client.port, client.token = "phone", 9876, "token"
+        client.ever_synced = True
+        client.set_mode("SYNCED")
+        client.post_command = lambda tag, path, body=None: None
+        self.engine._handle_ipc_line('{"cmd":"start","minutes":25}')
+        self.engine.drain_pending_gesture()
+        client.mode = "CONNECTING"
+        client.apply_result("start", (0, ""))
+        self.assertEqual(client.replay_gesture, "start:1500")
+        self.engine._queue_replay_gesture()
+        self.assertEqual(len(self.engine.pending_ipc_at), len(self.engine.pending_ipc_gestures))
+        self.engine.drain_pending_gesture()
+        self.assertEqual((self.engine.model.status, self.engine.model.duration), ("running", 1500))
+
     def test_plain_extend_keeps_default(self):
         self.engine.client.set_mode("OFFLINE")
         self.engine.handle_line('{"cmd":"start","minutes":10}')
