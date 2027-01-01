@@ -160,6 +160,10 @@ class Engine:
             enqueued_at = self.pending_gesture_at or time.monotonic()
         if gesture is None:
             return
+        if self._sync_is_near(enqueued_at):
+            if not self.client.message:
+                self.client.message = "waiting to connect"
+            return
         if not (self.client.phone_commands_active() or self.model.local_owner):
             # Neither path owns the clock (transient BOOT/DISCOVERING).
             # Bound the hold to ~2s: show "waiting to connect" while fresh,
@@ -368,6 +372,20 @@ class Engine:
                 atomic_write(self.status_path, payload, mode=0o600)
             except OSError:
                 pass
+
+    def _sync_is_near(self, enqueued_at):
+        """Whether the phone is about to take the clock over.
+
+        A gesture applied to the local clock now would be overwritten by the
+        phone's state a moment later. The enter-SYNC pipeline always ends, in
+        SYNCED or OFFLINE, so a gesture waits for it. A phone that accepts
+        the socket but sends nothing may hold one for GESTURE_HOLD_S.
+        """
+        if self.client.phone_commands_active():
+            return False
+        if self.client.entering_sync:
+            return True
+        return self.client.mode == "CONNECTING" and time.monotonic() - enqueued_at < GESTURE_HOLD_S
 
     def _is_repeat_ipc_gesture(self, cmd):
         """A repeat of the gesture already waiting or in flight.

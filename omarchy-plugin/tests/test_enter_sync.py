@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
 
 import pomo_link.client as client_module
 from pomo_link.adopt import can_adopt
-from pomo_link.main import Engine
+from pomo_link.main import GESTURE_HOLD_S, Engine
 
 from test_stdin import FakeWorker, StubRest, StubWS, run_pending_jobs
 
@@ -282,6 +282,16 @@ class GestureDuringPipelineTest(EnterSyncBase):
         self.assertEqual(self.client.worker.jobs[-1][0], "toggle")
         run_pending_jobs(self.client)
         self.assertFalse(self.client.busy)
+
+
+    def test_gesture_runs_locally_when_the_phone_stays_silent(self):
+        self.connect_ready()
+        self.engine.handle_line('{"cmd":"toggle"}')
+        self.assertEqual(self.engine.model.status, "stopped", "waits for the phone first")
+        self.engine.pending_gesture_at -= GESTURE_HOLD_S
+        self.engine.drain_pending_gesture()
+        self.assertEqual(self.engine.model.status, "running")
+        self.assertIsNone(self.engine.pending_gesture)
 
 
 class DiscoveryAsyncTest(EnterSyncBase):
