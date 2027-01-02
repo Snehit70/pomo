@@ -25,6 +25,7 @@ from .constants import (
     WS_PING_S,
 )
 from .discovery import browse_pomo
+from .paths import ensure_data_dir_lock
 from .rest import RestClient
 from .worker import RestWorker
 from .ws import Rfc6455Client, WebSocketError
@@ -144,6 +145,15 @@ class PomoClient:
         self.token = store.token
         self.rest.configure(self.host, self.port, self.token)
 
+        # Inter-process data-dir lock: single writer for config/timer state.
+        # Best-effort only — None (held elsewhere / cannot lock) never raises.
+        # The handle must stay alive on self for the process lifetime.
+        self._data_lock = None
+        try:
+            self._data_lock = ensure_data_dir_lock(self.store.directory)
+        except Exception:
+            self._data_lock = None
+
         self.ever_synced = False
         self.entering_sync = False
         self.ws_dropped_during_enter = False
@@ -172,6 +182,8 @@ class PomoClient:
         # A gesture whose phone POST failed while the link was not SYNCED; the
         # engine re-applies it locally once OFFLINE owns the clock.
         self.replay_gesture = None
+        # The command as sent, with its length: "start:1500". Result tags only have the name.
+        self.sent_gesture = ""
         self.resync_after_command = False
         self.last_ping_at = 0.0
         self.connect_failures = 0
@@ -245,7 +257,7 @@ class PomoClient:
     def apply_result(self, tag, result):
         if tag == "connect":
             self._apply_connect_result(result)
-        elif tag in ("toggle", "skip", "reset", "extend"):
+        elif tag in ("toggle", "skip", "reset", "extend", "start", "shrink"):
             self._apply_gesture_result(tag, result)
         elif tag == "soft_resync":
             self._apply_soft_resync_result(result)
@@ -483,8 +495,28 @@ class PomoClient:
                 self.enter_offline("connect retries exhausted")
             return
         try:
-            self.ws.send_text(json.dumps({"type": "hello", "token": self.token}))
+            # Tick-path hello: non-blocking send, never a 5s stall on the loop.
+            self.ws.try_send_text(json.dumps({"type": "hello", "token": self.token}))
         except WebSocketError as exc:
+            if "would block" in str(exc).lower():
+                # Send budget hit: soft disconnect, not a crash. Count it like
+                # a connect failure, park on CONNECTING, then take the shared
+                # disconnect path (wsdrop probe) outside the boot probe.
+                self.log("hello send would block -> soft disconnect")
+                self.connect_failures += 1
+                self._note_pinned_failure()
+                self.last_socket_contact_at = 0.0
+                self.retry_started_at = time.monotonic()
+                self.retry_delay_s = RECONNECT_INTERVAL_S
+                if self.in_boot_probe():
+                    self.set_mode("DISCOVERING")
+                    return
+                self.set_mode("CONNECTING")
+                if self.connect_failures >= CONNECT_RETRY_MAX:
+                    self.enter_offline("connect retries exhausted")
+                    return
+                self.on_websocket_disconnected()
+                return
             self.log("hello send failed: %s" % exc)
             self.connect_failures += 1
             self._note_pinned_failure()
@@ -914,7 +946,9 @@ class PomoClient:
             return
         self.last_ping_at = now
         try:
-            self.ws.send_ping()
+            # Non-blocking tick ping: WouldBlock surfaces as WebSocketError
+            # and takes the soft-disconnect path, never a loop stall/crash.
+            self.ws.try_send_ping()
         except WebSocketError:
             self.on_websocket_disconnected()
 
@@ -1340,6 +1374,7 @@ class PomoClient:
         self.busy = False
         code, response = self._result_tuple(result)
         if code == 401:
+            # Token rejected: unpaired keeps local_owner True via set_mode.
             self.enter_unpaired(tag)
             return
         if code == 200:
@@ -1368,14 +1403,58 @@ class PomoClient:
             if self.mode != "UNPAIRED":
                 self.enter_offline("phone unreachable")
             if self.model.local_owner:
-                self.replay_gesture = tag
+                whole = self.sent_gesture
+                self.replay_gesture = whole if whole.partition(":")[0] == tag else tag
+            return
+        if code == 409 and tag == "start":
+            # Adopt refused: the phone keeps a live timer with less time left.
+            # Show the phone's clock rather than a desk timer it never took.
+            try:
+                doc = json.loads(response) if response else {}
+            except json.JSONDecodeError:
+                doc = {}
+            if isinstance(doc, dict) and isinstance(doc.get("state"), dict):
+                self.apply_phone_object(doc["state"], force=True)
+            self.note_error("start refused: phone timer busy")
             return
         self.note_error("%s failed: http %s" % (tag, code))
+
+    def focus_payload(self, seconds):
+        """Adopt body for a fresh work block of `seconds` (see start_focus)."""
+        seconds = float(max(1, int(seconds)))
+        return {
+            "status": "running",
+            "phase": "work",
+            "remaining": seconds,
+            "duration": seconds,
+            "start_time": float(int(time.time())),
+            "completed": self.model.completed,
+            "daily_goal": self.model.goal,
+            "tag": "",
+        }
+
+    def shrink_payload(self, seconds):
+        """Adopt body for the live block with `seconds` less. The phone only adds time over /api/extend, but it
+        always adopts the session it already runs: same start_time and phase (TimerAdoptPayloads.canAdopt)."""
+        body = self.adopt_payload()
+        if self.model.status != "running" or not 0 < seconds < body["remaining"]:
+            return None
+        body["remaining"] -= float(seconds)
+        body["duration"] -= float(seconds)
+        return body
 
     def send_gesture(self, gesture):
         """Returns True when the gesture went async on the phone path (busy
         stays set until the result lands), False when applied locally."""
+        # "start:<sec>" / "extend:<sec>" / "shrink:<sec>" carry an explicit length.
+        self.sent_gesture = gesture
+        gesture, _, arg = gesture.partition(":")
+        seconds = int(arg) if arg.isdigit() else 0
         if self.phone_commands_active():
+            shorter = self.shrink_payload(seconds) if gesture == "shrink" else None
+            if gesture == "shrink" and shorter is None:
+                self.note_error("shrink refused: not that much time left")
+                return False
             self.busy = True
             if gesture == "toggle":
                 self.post_command("toggle", "/api/toggle", "")
@@ -1384,7 +1463,11 @@ class PomoClient:
             elif gesture == "reset":
                 self.post_command("reset", "/api/reset", "")
             elif gesture == "extend":
-                self.post_command("extend", "/api/extend", {"seconds_delta": EXTEND_SECONDS})
+                self.post_command("extend", "/api/extend", {"seconds_delta": seconds or EXTEND_SECONDS})
+            elif gesture == "start":
+                self.post_command("start", "/api/timer/adopt", self.focus_payload(seconds))
+            elif gesture == "shrink":
+                self.post_command("shrink", "/api/timer/adopt", shorter)
             return True
         if not self.model.local_owner:
             return False
@@ -1395,5 +1478,9 @@ class PomoClient:
         elif gesture == "reset":
             self.model.reset()
         elif gesture == "extend":
-            self.model.extend(EXTEND_SECONDS)
+            self.model.extend(seconds or EXTEND_SECONDS)
+        elif gesture == "start":
+            self.model.start_focus(seconds)
+        elif gesture == "shrink":
+            self.model.shrink(seconds)
         return False

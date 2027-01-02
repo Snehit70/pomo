@@ -24,6 +24,13 @@ _last_error_at = 0.0
 
 GESTURE_COMMANDS = ("toggle", "skip", "reset", "extend")
 
+# Max time a gesture shows the "waiting to connect" hint while neither the
+# phone path nor local ownership is available. Fresh boot owns the local
+# clock (see Engine.__init__), so boot gestures run immediately; this only
+# bounds the hint for the residual neither-owned hold (e.g. a restored live
+# snapshot before OFFLINE flips ownership).
+GESTURE_HOLD_S = 2.0
+
 
 def _emit(obj):
     sys.stdout.write(json.dumps(obj, separators=(",", ":")) + "\n")
@@ -74,11 +81,11 @@ class Engine:
         self.model.session_complete_handler = self._on_session_complete
         self.model.partial_work_handler = self._on_partial_work
         self._restore_timer()
-        if not self.model.has_state:
-            # Stopped work idle for the bar during `.` probe. No local ownership
-            # yet — boot probe ignores gestures until OFFLINE / UNPAIRED.
-            self.model.set_local_owner(True)
-            self.model.set_local_owner(False)
+        # Boot owns the local clock until proven SYNCED — including a
+        # restored live snapshot — so gestures run offline immediately
+        # instead of waiting out the boot probe. SYNCED flips ownership
+        # back via client.set_mode; import+adopt resolves any conflict.
+        self.model.set_local_owner(True)
         self.client = PomoClient(self.model, self.queue, self.store)
         self.last_timer_snap_at = 0.0
         self.last_status = None
@@ -93,11 +100,13 @@ class Engine:
         # Last-wins gesture slot: a press replaces the queued one instead of
         # queueing behind it, so 3x Start is one toggle, not start-pause-start.
         self.pending_gesture = None
+        self.pending_gesture_at = 0.0
         # IPC commands are discrete requests from the CLI; preserve their
         # order instead of applying stdin's last-wins coalescing rule.
         self.pending_ipc_gestures = []
         # Gesture whose phone POST is outstanding (valid while client.busy).
         self.inflight_gesture = None
+        self.pending_ipc_at = []
         self._handling_ipc = False
         self._stdin_remainder = b""
         self._stdin_draining = False
@@ -145,14 +154,30 @@ class Engine:
         from_ipc = bool(self.pending_ipc_gestures)
         if from_ipc:
             gesture = self.pending_ipc_gestures[0]
+            enqueued_at = self.pending_ipc_at[0] if self.pending_ipc_at else time.monotonic()
         else:
             gesture = self.pending_gesture
+            enqueued_at = self.pending_gesture_at or time.monotonic()
         if gesture is None:
             return
-        if not (self.client.phone_commands_active() or self.model.local_owner):
-            # Held until the mode change that allows it (BOOT / first
-            # CONNECTING / enter-SYNC). Never dropped silently.
+        if self._sync_is_near(enqueued_at):
+            if not self.client.message:
+                self.client.message = "waiting to connect"
             return
+        if not (self.client.phone_commands_active() or self.model.local_owner):
+            # Neither path owns the clock (transient BOOT/DISCOVERING).
+            # Bound the hold to ~2s: show "waiting to connect" while fresh,
+            # then claim local ownership and fall through to execute. Safe
+            # because phone_commands_active() is False here, so no live
+            # phone clock is being stolen; SYNCED later flips back via
+            # client.set_mode and import+adopt resolves conflicts.
+            if time.monotonic() - enqueued_at < GESTURE_HOLD_S:
+                if not self.client.message:
+                    self.client.message = "waiting to connect"
+                return
+            if self.client.message == "waiting to connect":
+                self.client.message = ""
+            self.model.set_local_owner(True)
         if self.client.message == "waiting to connect":
             self.client.message = ""
         # Announce busy, then submit. On the phone path the gesture goes to
@@ -167,8 +192,11 @@ class Engine:
             raise
         if from_ipc:
             self.pending_ipc_gestures.pop(0)
+            if self.pending_ipc_at:
+                self.pending_ipc_at.pop(0)
         else:
             self.pending_gesture = None
+            self.pending_gesture_at = 0.0
         self.inflight_gesture = gesture if went_async else None
         if not went_async:
             self.client.busy = False
@@ -345,6 +373,20 @@ class Engine:
             except OSError:
                 pass
 
+    def _sync_is_near(self, enqueued_at):
+        """Whether the phone is about to take the clock over.
+
+        A gesture applied to the local clock now would be overwritten by the
+        phone's state a moment later. The enter-SYNC pipeline always ends, in
+        SYNCED or OFFLINE, so a gesture waits for it. A phone that accepts
+        the socket but sends nothing may hold one for GESTURE_HOLD_S.
+        """
+        if self.client.phone_commands_active():
+            return False
+        if self.client.entering_sync:
+            return True
+        return self.client.mode == "CONNECTING" and time.monotonic() - enqueued_at < GESTURE_HOLD_S
+
     def _is_repeat_ipc_gesture(self, cmd):
         """A repeat of the gesture already waiting or in flight.
 
@@ -364,6 +406,7 @@ class Engine:
             return
         self.client.replay_gesture = None
         self.pending_ipc_gestures.insert(0, replay)
+        self.pending_ipc_at.insert(0, time.monotonic())
 
     def _handle_ipc_line(self, line):
         self._handling_ipc = True
@@ -407,14 +450,26 @@ class Engine:
         if cmd == "ping":
             self.emit_status(force=True)
             return self.last_status
-        if cmd in GESTURE_COMMANDS:
+        if cmd in ("start", "shrink") or (cmd == "extend" and ("seconds" in payload or "minutes" in payload)):
+            # Explicit-length focus block (boond): {"cmd":"start","minutes":25}.
+            try:
+                seconds = int(float(payload.get("seconds") or 0) or float(payload.get("minutes") or payload.get("arg") or 0) * 60)
+            except (TypeError, ValueError):
+                seconds = 0
+            if seconds <= 0 or seconds > 24 * 3600:
+                return {"type": "error", "error": "invalid duration"}
+            cmd = "%s:%d" % (cmd, seconds)
+        if cmd.partition(":")[0] in GESTURE_COMMANDS + ("start", "shrink"):
+            now = time.monotonic()
             if self._handling_ipc:
                 if self._is_repeat_ipc_gesture(cmd):
                     self.emit_status(force=True)
                     return self.last_status
                 self.pending_ipc_gestures.append(cmd)
+                self.pending_ipc_at.append(now)
             else:
                 self.pending_gesture = cmd
+                self.pending_gesture_at = now
             if self.client.message == "waiting to connect":
                 self.client.message = ""
             if not (

@@ -281,6 +281,19 @@ class TimerModel:
         self.status = "stopped"
         self._arm_projection_baseline()
 
+    def start_focus(self, seconds):
+        """Start a work block of an explicit length (an external focus timer
+        such as boond drives this). Replaces whatever is live locally."""
+        if not self.local_owner:
+            return
+        seconds = float(max(1, int(seconds)))
+        self.phase = "work"
+        self.duration = seconds
+        self.remaining = seconds
+        self.start_time = float(int(time.time()))
+        self.status = "running"
+        self.arm_running_baseline()
+
     def extend(self, seconds_delta=300):
         if not self.local_owner:
             return
@@ -291,6 +304,19 @@ class TimerModel:
         self.snap_remaining()
         self.duration += float(seconds_delta)
         self.remaining += float(seconds_delta)
+        self.arm_running_baseline()
+
+    def shrink(self, seconds_delta):
+        """Take time off the live block. Its start stays, so it is the same session."""
+        if not self.local_owner:
+            return
+        if not self.is_running():
+            return
+        self.snap_remaining()
+        if not 0 < seconds_delta < self.remaining:
+            return
+        self.duration -= float(seconds_delta)
+        self.remaining -= float(seconds_delta)
         self.arm_running_baseline()
 
     def tick(self):

@@ -39,7 +39,7 @@ BarWidget {
     if (!target) return
     if ("bar" in target) target.bar = root.bar
     if ("settings" in target) target.settings = root.settings
-    if ("anchorItem" in target) target.anchorItem = buttonLoader.item
+    if ("anchorItem" in target) target.anchorItem = buttonLoader.item || root
     if ("hostWidget" in target) target.hostWidget = root
   }
 
