@@ -22,7 +22,10 @@ import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.withContext
 
@@ -42,11 +45,20 @@ public class PhoneServer(
     /** Live desktop WebSocket sessions right now; drives the pairing sheet status line. */
     public fun connectedSessionCount(): Int = synchronized(sessionsLock) { sessions.size }
 
+    // GlobalScope is what the plain embeddedServer overload uses; this one only adds the handler.
+    @OptIn(DelicateCoroutinesApi::class)
     public fun start() {
         if (engine != null) return
 
+        // Ktor binds on its own root coroutine and rethrows a bind failure there. Without a
+        // handler that is an uncaught exception, which kills the app even though start() below
+        // catches the same failure. Log it instead; the timer doesn't need the phone API.
+        val serverFailure =
+            CoroutineExceptionHandler { _, e ->
+                Log.w(TAG, "Phone API on port $port stopped: ${e.message}")
+            }
         val newEngine =
-            embeddedServer(CIO, host = "0.0.0.0", port = port) {
+            GlobalScope.embeddedServer(CIO, port = port, host = "0.0.0.0", parentCoroutineContext = serverFailure) {
                 install(WebSockets)
                 routing {
                     get("/api/status") {
